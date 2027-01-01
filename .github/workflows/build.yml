@@ -1,0 +1,50 @@
+# Builds and tests Ledge on a real Mac. A tag such as v1.3 also publishes that version:
+# Ledge.dmg for people, Ledge-update.zip for the app's own update button.
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test and build
+        run: |
+          ./build.sh test
+          ./build.sh
+          codesign --verify --deep --strict Ledge.app
+          lipo -archs Ledge.app/Contents/MacOS/Ledge
+      - name: Open it
+        run: |
+          open Ledge.app
+          sleep 8
+          pgrep -x Ledge
+          screencapture -x screen.png || true
+          pkill -x Ledge
+      - name: Pack
+        run: |
+          python3 -m venv venv && venv/bin/pip -q install dmgbuild==2.0.0
+          venv/bin/dmgbuild -s Release/dmg.py -D app=Ledge.app "Install Ledge" Ledge.dmg
+          hdiutil verify Ledge.dmg
+          ditto -c -k --keepParent Ledge.app Ledge-update.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ledge
+          path: |
+            Ledge.dmg
+            Ledge-update.zip
+            screen.png
+      - name: Publish
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "The tag is $GITHUB_REF_NAME but Info.plist says $version"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" Ledge.dmg Ledge-update.zip --title "Ledge $version" --generate-notes

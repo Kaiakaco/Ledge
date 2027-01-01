@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1300" font-family="Inter">
+<defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a414e"/><stop offset="1" stop-color="#2a2f39"/></linearGradient>
+<linearGradient id="floor" gradientUnits="userSpaceOnUse" x1="0" y1="226" x2="0" y2="276"><stop offset="0" stop-color="#14161b"/><stop offset="1" stop-color="#1d2027"/></linearGradient>
+<linearGradient id="arrow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5cb5ff" stop-opacity=".25"/><stop offset=".55" stop-color="#3f9bff"/><stop offset="1" stop-color="#1a7dff"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8fc8ff" stop-opacity=".20"/><stop offset="1" stop-color="#8fc8ff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="2000" height="184" fill="url(#wall)"/>
+<ellipse cx="518" cy="134" rx="150" ry="112" fill="url(#glow)"/>
+<rect y="226" width="2000" height="1074" fill="url(#floor)"/>
+<rect y="184" width="2000" height="42" fill="#6b7688"/>
+<rect y="184" width="2000" height="1" fill="#fff" fill-opacity=".38"/>
+
+<text x="358" y="48" font-size="22" font-weight="600" fill="#ffffff" fill-opacity="1" text-anchor="middle">Drag Ledge into Applications</text>
+<g transform="translate(38 -14)"><rect x="256" y="140" width="104" height="8" rx="4" fill="url(#arrow)"/><path d="M350 122 L376 144 L350 166" fill="none" stroke="#1a7dff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="358" y="259" font-size="13" font-weight="600" fill="#ffffff" fill-opacity="0.92" text-anchor="middle">The first time only, your Mac wants to be sure:</text>
+<rect x="38" y="277" width="204" height="114" rx="12" fill="#fff" fill-opacity=".06" stroke="#fff" stroke-opacity=".09"/>
+<circle cx="62" cy="301" r="11" fill="#1a7dff"/><text x="62" y="305.5" font-size="12.5" font-weight="700" fill="#ffffff" fill-opacity="1" text-anchor="middle">1</text>
+<text x="80" y="305.5" font-size="13" font-weight="600" fill="#ffffff" fill-opacity="1" text-anchor="start">Open Ledge</text>
+<text x="55" y="335.0" font-size="12" font-weight="400" fill="#ffffff" fill-opacity="0.78" text-anchor="start">from your Applications folder.</text>
+<text x="55" y="353.5" font-size="12" font-weight="400" fill="#ffffff" fill-opacity="0.78" text-anchor="start">Your Mac stops it. Click</text>
+<text x="55" y="372.0" font-size="12" font-weight="400" fill="#ffffff" fill-opacity="0.78" text-anchor="start"><tspan font-weight="700" fill="#fff" fill-opacity="1">Done</tspan>, not Move to Trash.</text>
+<rect x="256" y="277" width="204" height="114" rx="12" fill="#fff" fill-opacity=".06" stroke="#fff" stroke-opacity=".09"/>
+<circle cx="280" cy="301" r="11" fill="#1a7dff"/><text x="280" y="305.5" font-size="12.5" font-weight="700" fill="#ffffff" fill-opacity="1" text-anchor="middle">2</text>
+<text x="298" y="305.5" font-size="13" font-weight="600" fill="#ffffff" fill-opacity="1" text-anchor="start">Open System Settings</text>
+<text x="273" y="335.0" font-size="12" font-weight="400" fill="#ffffff" fill-opacity="0.78" text-anchor="start">Choose <tspan font-weight="700" fill="#fff" fill-opacity="1">Privacy &amp; Security</tspan></text>
+<text x="273" y="353.5" font-size="12" font-weight="400" fill="#ffffff" fill-opacity="0.78" text-anchor="start">on the left, then scroll down</text>
+<text x="273" y="372.0" font-size="12" font-weight="400" fill="#ffffff" fill-opacity="0.78" text-anchor="start">to the bottom.</text>
+<rect x="474" y="277" width="204" height="114" rx="12" fill="#fff" fill-opacity=".06" stroke="#fff" stroke-opacity=".09"/>
+<circle cx="498" cy="301" r="11" fill="#1a7dff"/><text x="498" y="305.5" font-size="12.5" font-weight="700" fill="#ffffff" fill-opacity="1" text-anchor="middle">3</text>
+<text x="516" y="305.5" font-size="13" font-weight="600" fill="#ffffff" fill-opacity="1" text-anchor="start">Click Open Anyway</text>
+<text x="491" y="335.0" font-size="12" font-weight="400" fill="#ffffff" fill-opacity="0.78" text-anchor="start">next to Ledge, and confirm.</text>
+<text x="491" y="353.5" font-size="12" font-weight="400" fill="#ffffff" fill-opacity="0.78" text-anchor="start">Ledge opens and shows you</text>
+<text x="491" y="372.0" font-size="12" font-weight="400" fill="#ffffff" fill-opacity="0.78" text-anchor="start">the rest.</text>
+</svg>

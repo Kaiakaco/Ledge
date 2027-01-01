@@ -1,0 +1,5 @@
+Ledge.app
+build/
+*.dmg
+*.zip
+.DS_Store
