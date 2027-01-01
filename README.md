@@ -21,12 +21,13 @@ developer account.
 
 Ledge then shows you the rest: one permission to switch on (**Accessibility**), and each gesture to
 try once. It needs the permission to hold the pointer still, keep a tap from clicking, press media
-keys and move windows. It never sees what you type, and it makes no network connections.
+keys and move windows. It never sees what you type. It goes online only to look for updates: once a day it asks GitHub for the latest
+version and sends nothing about you. Settings → Look for updates switches that off.
 
 If you have Brink, quit it, or every slide counts twice.
 
-**To update**, quit Ledge, drag the new one onto Applications and choose Replace. macOS ties the
-permission to one exact build, so Ledge asks for it again.
+**To update**, click Update when Ledge offers it. By hand: quit Ledge, drag the new one onto
+Applications and choose Replace. macOS ties the permission to one exact build, so Ledge asks for it again.
 
 **To remove it**, quit Ledge from its panel and drag it from Applications to the Trash. It leaves
 behind a small folder, `~/Library/Application Support/Ledge`.
@@ -62,7 +63,7 @@ Compared with the source of Brink 1.0.11:
 
 ## Not in Ledge
 
-Brink's updater, its glass backdrops, and your Brink settings (set yours once in the panel).
+Brink's glass backdrops, and your Brink settings (set yours once in the panel).
 
 ## If something doesn't work
 
@@ -89,10 +90,17 @@ gesture tests.
 | `windows.m`, `actions.m` | Window and Dock gestures, corner actions |
 | `guide.m`, `panel.m`, `trackpad.m`, `ui.m` | The first steps, the panel, and the trackpad picture both use |
 | `hud.m` | The level display and the window preview |
+| `updates.m` | Looking for a newer version on GitHub and installing it |
 | `settings.c`, `store.m`, `main.m` | Defaults, saving, starting up and installing |
 
 Ledge uses a few private parts of macOS, as Brink does. They are looked up while it runs, so if Apple
 changes one, that feature stops and the rest carries on.
+
+## Publish a new version
+
+Raise both versions in `Resources/Info.plist`, then push a tag with the same number, such as `v1.4`.
+GitHub builds and tests it on a Mac and publishes `Ledge.dmg`, plus `Ledge-update.zip`, which is what
+the Update button fetches. The repository has to be public for others to get it.
 
 ## Licence
 

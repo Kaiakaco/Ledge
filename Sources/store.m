@@ -18,7 +18,7 @@ static const Field FIELDS[] = {
     FIELD('b', double_tap_play), FIELD('b', window_gestures), FIELD('b', dock_gestures), FIELD('b', drag_dividers),
     FIELD('b', window_keys),   FIELD('b', magic_mouse),     FIELD('i', left),          FIELD('i', right),
     FIELD('i', haptic),        FIELD('i', area),            FIELD('i', look),          FIELD('f', sensitivity),
-    FIELD('f', edge_width),
+    FIELD('f', edge_width),    FIELD('b', updates),
     {"corner_top_left", offsetof(Settings, corner) + CORNER_TL * sizeof(CornerAction), 'i'},
     {"corner_top_right", offsetof(Settings, corner) + CORNER_TR * sizeof(CornerAction), 'i'},
     {"corner_bottom_left", offsetof(Settings, corner) + CORNER_BL * sizeof(CornerAction), 'i'},

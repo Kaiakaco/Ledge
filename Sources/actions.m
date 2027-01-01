@@ -9,7 +9,7 @@
 
 extern char **environ;
 
-pid_t run_program(NSArray<NSString *> *command, int in, int out, void (^ended)(void)) {
+pid_t run_program(NSArray<NSString *> *command, int in, int out, void (^ended)(bool worked)) {
   char *argv[16] = {NULL};
   for (NSUInteger i = 0; i < command.count && i < 15; i++) argv[i] = (char *)command[i].UTF8String;
   posix_spawn_file_actions_t files;
@@ -42,9 +42,10 @@ pid_t run_program(NSArray<NSString *> *command, int in, int out, void (^ended)(v
   dispatch_source_t end = dispatch_source_create(DISPATCH_SOURCE_TYPE_PROC, (uintptr_t)pid, DISPATCH_PROC_EXIT,
                                                  dispatch_get_global_queue(QOS_CLASS_UTILITY, 0));
   dispatch_source_set_event_handler(end, ^{
-    waitpid(pid, NULL, 0);
+    int status = -1;
+    bool worked = waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0;
     dispatch_source_cancel(end);
-    if (ended) ended();
+    if (ended) ended(worked);
   });
   dispatch_resume(end);
   return pid;

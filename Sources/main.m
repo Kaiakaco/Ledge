@@ -63,7 +63,7 @@ void app_request_trust(void) {
   if (build && ![build isEqual:[d stringForKey:@"access_asked_by"]]) {
     [d setObject:build forKey:@"access_asked_by"];
     NSArray *clear = @[ @"/usr/bin/tccutil", @"reset", @"Accessibility", NSBundle.mainBundle.bundleIdentifier ];
-    if (run_program(clear, -1, -1, ^{ dispatch_async(dispatch_get_main_queue(), ^{ ask_for_trust(); }); })) return;
+    if (run_program(clear, -1, -1, ^(bool worked) { (void)worked; dispatch_async(dispatch_get_main_queue(), ^{ ask_for_trust(); }); })) return;
   }
   ask_for_trust();
 }
@@ -124,7 +124,7 @@ void app_quit_brink(void) {
 
 // ---------- installing ----------
 
-static bool ask(NSString *title, NSString *text, NSString *yes, NSString *no) {
+bool app_ask(NSString *title, NSString *text, NSString *yes, NSString *no) {
   NSAlert *alert = [NSAlert new];
   alert.messageText = title;
   alert.informativeText = text;
@@ -166,14 +166,14 @@ static void continue_with(NSURL *copy) {
   if (!run_program(@[ @"/bin/sh", @"-c", script, me, copy.path ], -1, -1, nil)) [NSWorkspace.sharedWorkspace openURL:copy];
 }
 
-// Puts this app at `to`. Whatever goes wrong, a Ledge that was there before stays. Returns what did.
-static NSString *install(NSURL *to) {
+// Puts `app` at `to`. Whatever goes wrong, a Ledge that was there before stays. Returns what did.
+static NSString *install(NSURL *app, NSURL *to) {
   NSFileManager *files = NSFileManager.defaultManager;
   NSURL *folder = to.URLByDeletingLastPathComponent, *fresh = [folder URLByAppendingPathComponent:@".Ledge-new.app"];
   NSError *error;
   [files createDirectoryAtURL:folder withIntermediateDirectories:YES attributes:nil error:NULL];
   [files removeItemAtURL:fresh error:NULL];
-  if (![files copyItemAtURL:NSBundle.mainBundle.bundleURL toURL:fresh error:&error]) return error.localizedDescription;
+  if (![files copyItemAtURL:app toURL:fresh error:&error]) return error.localizedDescription;
   if ([files fileExistsAtPath:to.path]) {
     bool ledge = [[NSBundle bundleWithURL:to].bundleIdentifier isEqual:NSBundle.mainBundle.bundleIdentifier];
     if (ledge) quit_other_copies();
@@ -194,15 +194,33 @@ static void offer_to_install(void) {
   NSString *program = @"Contents/MacOS/Ledge";  // signed, and the signature covers the rest of the app
   if (![files contentsEqualAtPath:[to.path stringByAppendingPathComponent:program]
                           andPath:[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:program]]) {
-    if (!ask(@"Install Ledge?", @"This puts Ledge in your Applications folder and opens it.", @"Install", @"Quit")) return;
-    NSString *wrong = install(to);
+    if (!app_ask(@"Install Ledge?", @"This puts Ledge in your Applications folder and opens it.", @"Install", @"Quit")) return;
+    NSString *wrong = install(NSBundle.mainBundle.bundleURL, to);
     if (wrong) {
-      ask(@"Ledge couldn’t install itself",
+      app_ask(@"Ledge couldn’t install itself",
           [wrong stringByAppendingString:@"\n\nYou can also drag Ledge into your Applications folder yourself."], @"OK", nil);
       return;
     }
   }
   continue_with(to);
+}
+
+// ---------- updating ----------
+
+NSString *app_replace_with(NSURL *app) {
+  NSURL *here = NSBundle.mainBundle.bundleURL;
+  NSString *wrong = install(app, here);
+  if (wrong) return wrong;
+  continue_with(here);
+  [NSApp terminate:nil];
+  return nil;
+}
+
+void app_offer_update(NSString *version) {
+  NSString *title = [NSString stringWithFormat:@"Ledge %@ is ready", version];
+  if (app_ask(title, @"Updating takes a few seconds, and your settings stay. Your Mac may ask you to switch on the permission for Ledge again.",
+              @"Update", @"Later"))
+    updates_install();
 }
 
 // ---------- diagnostics ----------
@@ -267,6 +285,7 @@ NSString *app_diagnostics(void) {
   ui_start();
   input_start();
   windows_settings_changed();
+  updates_start();
 
   // macOS posts this when someone switches an app's access on or off. Access taken away while
   // Ledge runs has to be noticed too.

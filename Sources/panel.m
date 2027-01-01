@@ -167,6 +167,9 @@ static NSString *zone_name(PadZone zone) {
 
 // ---------- the panel ----------
 
+// Something to sort out, most pressing first.
+enum { BANNER_NONE, BANNER_ACCESS, BANNER_BRINK, BANNER_UPDATE, BANNER_UPDATING };
+
 @interface LedgePanel () <NSPopoverDelegate>
 @end
 
@@ -186,7 +189,7 @@ static NSString *zone_name(PadZone zone) {
   NSScrollView *_scroll;
   PadZone _pointing;
   double _readoutUntil;
-  BOOL _banners;  // as last built
+  int _banner;  // as last built
 }
 
 + (LedgePanel *)shared {
@@ -239,6 +242,7 @@ static NSString *zone_name(PadZone zone) {
   bool on = settings_get().enabled;
   [m addItemWithTitle:on ? @"Turn Ledge Off" : @"Turn Ledge On" action:@selector(toggleEnabled:) keyEquivalent:@""];
   [m addItem:NSMenuItem.separatorItem];
+  if (updates_ready()) [m addItemWithTitle:[NSString stringWithFormat:@"Update to Ledge %@…", updates_ready()] action:@selector(update:) keyEquivalent:@""];
   [m addItemWithTitle:@"How to Use Ledge" action:@selector(help:) keyEquivalent:@""];
   [m addItemWithTitle:@"Settings…" action:@selector(openSettings:) keyEquivalent:@""];
   [m addItem:NSMenuItem.separatorItem];
@@ -361,14 +365,19 @@ static NSString *zone_name(PadZone zone) {
   _switch.frame = NSMakeRect(WIDTH - PAD - sw.width, round(30 - sw.height / 2), sw.width, sw.height);
   [_root addSubview:_switch];
 
-  _banners = [self needsBanner];
-  if (!app_trusted()) {
+  _banner = [self bannerNeeded];
+  if (_banner == BANNER_ACCESS) {
     y += [self banner:@"Ledge needs your permission before it can work." button:@"Set Up…" does:@selector(help:) at:y] + 12;
-  } else if (app_brink_runs()) {
+  } else if (_banner == BANNER_BRINK) {
     y += [self banner:@"Brink is running too, so every slide counts twice." button:@"Quit Brink"
                  does:@selector(quitBrink:)
                    at:y] +
          12;
+  } else if (_banner == BANNER_UPDATE) {
+    NSString *text = [NSString stringWithFormat:@"Ledge %@ is ready.", updates_ready()];
+    y += [self banner:text button:@"Update" does:@selector(update:) at:y] + 12;
+  } else if (_banner == BANNER_UPDATING) {
+    y += [self banner:@"Getting the new version. Ledge will open again by itself." button:nil does:NULL at:y] + 12;
   }
 
   _pad = [[LedgeTrackpadView alloc] initWithFrame:NSMakeRect(PAD, y, INNER, 176)];
@@ -404,23 +413,27 @@ static NSString *zone_name(PadZone zone) {
   return y + 8;
 }
 
-- (BOOL)needsBanner {
-  return !app_trusted() || app_brink_runs();
+- (int)bannerNeeded {
+  return !app_trusted()     ? BANNER_ACCESS
+         : app_brink_runs() ? BANNER_BRINK
+         : updates_busy()   ? BANNER_UPDATING
+         : updates_ready()  ? BANNER_UPDATE
+                            : BANNER_NONE;
 }
 
 // Something to sort out first, with the button that does it.
 - (double)banner:(NSString *)text button:(NSString *)button does:(SEL)action at:(double)top {
   LedgeGroup *card = [[LedgeGroup alloc] initWithFrame:NSMakeRect(PAD, top, INNER, 10)];
-  NSButton *b = [NSButton buttonWithTitle:button target:self action:action];
+  NSButton *b = button ? [NSButton buttonWithTitle:button target:self action:action] : nil;
   [b sizeToFit];
-  NSSize size = b.frame.size;
+  NSSize size = b ? b.frame.size : NSZeroSize;
   NSTextField *t = label(text, 12, NSFontWeightMedium, NO);
   double h = place(t, 10, 10, INNER - 20 - size.width - 8);
   double all = fmax(h, size.height) + 20;
   t.frame = NSMakeRect(10, round((all - h) / 2), INNER - 20 - size.width - 8, h);
   b.frame = NSMakeRect(INNER - 8 - size.width, round((all - size.height) / 2), size.width, size.height);
   [card addSubview:t];
-  [card addSubview:b];
+  if (b) [card addSubview:b];
   card.frame = NSMakeRect(PAD, top, INNER, all);
   [_root addSubview:card];
   return all;
@@ -565,6 +578,7 @@ typedef struct {
   };
   static const Toggle SHOW[] = {
       TOGGLE(@"Show the exact level", @"Ledge’s own display instead of the Mac’s", level_hud),
+      TOGGLE(@"Look for updates", @"Asks GitHub once a day, and nothing about you", updates),
   };
   static const Toggle SLIDING[] = {
       TOGGLE(@"Keep the pointer still", @"It stays put and hides while you slide", hold_pointer),
@@ -618,8 +632,9 @@ typedef struct {
     y = [self section:@"Extras" on:page at:y rows:ROWS(DEVICES)];
   }
 
-  double x = PAD - 2;
+  double x = PAD - 2, first = y;
   y = [self button:_more ? @"Fewer Options" : @"More Options" does:@selector(toggleMore:) on:page x:&x y:y];
+  [self button:@"Check for Updates" does:@selector(checkForUpdates:) on:page x:&x y:first];
   if (_more) {
     x = PAD - 2;
     double row = y;
@@ -751,6 +766,23 @@ typedef struct {
   [NSPasteboard.generalPasteboard clearContents];
   [NSPasteboard.generalPasteboard setString:app_diagnostics() forType:NSPasteboardTypeString];
   sender.title = @"Copied";
+}
+
+- (void)checkForUpdates:(NSButton *)sender {
+  sender.title = @"Checking…";
+  sender.enabled = NO;
+  updates_check(^(NSString *says) {
+    sender.title = says;
+    [sender sizeToFit];
+    sender.enabled = YES;
+    if (updates_ready()) sender.action = @selector(flip:);  // the panel has the button to update
+  });
+}
+
+- (void)update:(id)sender {
+  (void)sender;
+  updates_install();
+  [self look];
 }
 
 - (void)help:(id)sender {
@@ -908,7 +940,7 @@ typedef struct {
 
 - (void)look {
   // Someone may have fixed what a banner was about.
-  if (_pad && _banners != [self needsBanner]) {
+  if (_pad && _banner != [self bannerNeeded]) {
     [self build];
   } else {
     [self refresh];

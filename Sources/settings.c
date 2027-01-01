@@ -16,6 +16,7 @@ Settings settings_defaults(void) {
       .dock_gestures = false,
       .drag_dividers = true,
       .haptic = HAPTIC_MEDIUM,
+      .updates = true,
       .area = AREA_WHOLE,
       .left = EDGE_BRIGHTNESS,
       .right = EDGE_VOLUME,

@@ -29,6 +29,16 @@ void app_quit_brink(void);
 void app_set_login_item(bool on);
 bool app_login_item(void);
 NSString *app_diagnostics(void);
+bool app_ask(NSString *title, NSString *text, NSString *yes, NSString *no);  // a question; `no` may be nil
+void app_offer_update(NSString *version);
+NSString *app_replace_with(NSURL *app);  // puts that Ledge here and restarts, or returns what went wrong
+
+// ---- updates.m: newer versions, from GitHub. Main thread.
+void updates_start(void);
+void updates_check(void (^done)(NSString *says));
+NSString *updates_ready(void);  // the newer version, or nil
+bool updates_busy(void);
+void updates_install(void);
 
 // ---- input.m: raw trackpad contacts in, effects out.
 void input_start(void);
@@ -91,8 +101,8 @@ NSString *media_status(void);
 // ---- actions.m
 void action_run(CornerAction action);
 // Starts a program (full path first) and cleans up after it. `in`, `out`: its stdin and stdout, or -1.
-// `ended` (may be nil) runs on a background queue afterwards. Returns 0 if it didn't start.
-pid_t run_program(NSArray<NSString *> *command, int in, int out, void (^ended)(void));
+// `ended` (may be nil) runs on a background queue afterwards, with whether it worked. Returns 0 if it didn't start.
+pid_t run_program(NSArray<NSString *> *command, int in, int out, void (^ended)(bool worked));
 
 // ---- windows.m: window and Dock gestures.
 Under windows_under_pointer(void *unused);

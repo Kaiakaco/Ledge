@@ -13,7 +13,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Test and build
         run: |
           ./build.sh test
@@ -27,6 +27,8 @@ jobs:
           pgrep -x Ledge
           screencapture -x screen.png || true
           pkill -x Ledge
+      - name: Let an old version update itself
+        run: Tests/update.sh
       - name: Pack
         run: |
           python3 -m venv venv && venv/bin/pip -q install dmgbuild==2.0.0

@@ -59,6 +59,7 @@ typedef struct {
   // General
   bool magic_mouse;
   bool welcomed;  // has been through the guide
+  bool updates;   // look for newer versions
   Haptic haptic;
   ActiveArea area;
   EdgeUse left, right;
