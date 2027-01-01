@@ -1,5 +1,5 @@
 # Builds and tests Ledge on a real Mac. A tag such as v1.3 also publishes that version:
-# Ledge.dmg for people, Ledge-update.zip for the app's own update button.
+# Ledge.dmg (also as Ledge.zip) for people, Ledge-update.zip for the app's own update button.
 name: Build
 on:
   push:
@@ -35,11 +35,13 @@ jobs:
           venv/bin/dmgbuild -s Release/dmg.py -D app=Ledge.app "Install Ledge" Ledge.dmg
           hdiutil verify Ledge.dmg
           ditto -c -k --keepParent Ledge.app Ledge-update.zip
+          zip -qX Ledge.zip Ledge.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: Ledge
           path: |
             Ledge.dmg
+            Ledge.zip
             Ledge-update.zip
             screen.png
       - name: Publish
@@ -49,4 +51,5 @@ jobs:
         run: |
           version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)
           [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "The tag is $GITHUB_REF_NAME but Info.plist says $version"; exit 1; }
-          gh release create "$GITHUB_REF_NAME" Ledge.dmg Ledge-update.zip --title "Ledge $version" --generate-notes
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "Ledge $version" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" Ledge.zip Ledge.dmg Ledge-update.zip --clobber

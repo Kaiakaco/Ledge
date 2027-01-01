@@ -98,8 +98,8 @@ changes one, that feature stops and the rest carries on.
 
 ## Publish a new version
 
-Raise both versions in `Resources/Info.plist`, then push a tag with the same number, such as `v1.4`.
-GitHub builds and tests it on a Mac and publishes `Ledge.dmg`, plus `Ledge-update.zip`, which is what
+Raise both versions in `Resources/Info.plist`, then make a release with the same number, such as
+`v1.4`, under Releases → Draft a new release. A few minutes later its files appear: GitHub builds and tests it on a Mac and publishes `Ledge.dmg`, plus `Ledge-update.zip`, which is what
 the Update button fetches. The repository has to be public for others to get it.
 
 ## Licence
