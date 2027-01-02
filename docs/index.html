@@ -4,14 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ledge for Mac</title>
-<meta name="claude:search" content="Website for Ledge, a free Mac app that turns the edges of a MacBook trackpad into controls. The top of the page is a working MacBook: drag along its trackpad for volume, brightness, keyboard light and music. Below it are the app’s own settings panel, windows to swipe into place, a live comparison with Brink and an install to practise. Also a landing page, product demo and download page.">
+<meta name="claude:search" content="Website for Ledge, a free Mac app that turns the edges of a MacBook trackpad into controls. The top of the page is a working MacBook: drag along its trackpad for volume, brightness, keyboard light and music. Below it are the app’s own settings panel, windows to swipe into place, a live comparison with Brink and an install to practise. By day it is a sunny coast, in dark mode black and silver by moonlight. Also a landing page, product demo and download page.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Ledge turns the edges of your MacBook’s trackpad into controls for volume, brightness, keyboard light and music. Try it on the page. Free, open source and 0.8 MB.">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0a2f86">
 <meta property="og:title" content="Ledge for Mac">
 <meta property="og:description" content="The edges of your MacBook’s trackpad as controls for volume, brightness, keyboard light and music. Free and open source.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23262a31'/%3E%3Crect x='6' y='9' width='20' height='15' rx='3' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Crect x='20' y='12' width='3.5' height='9' rx='1.7' fill='%233c9bff'/%3E%3C/svg%3E">
+<script>
+/* Light shows the day, dark the black version. The Mac decides, until somebody uses the switch in the bar. */
+function look(dark){
+  const page=document.documentElement,key='ledge-look';
+  const mac=page.dataset.theme?page.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  try{
+    if(dark===undefined)dark={dark:true,light:false}[localStorage.getItem(key)];
+    else if(dark===mac)localStorage.removeItem(key);
+    else localStorage.setItem(key,dark?'dark':'light');
+  }catch{}
+  dark??=mac;
+  page.classList.toggle('black',dark);
+  document.querySelector('meta[name=theme-color]').content=dark?'#050506':'#0a2f86';
+}
+look();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>look());
+new MutationObserver(()=>look()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="top">
@@ -28,7 +47,7 @@
   <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f49"/><stop offset="1" stop-color="#17191e"/></linearGradient>
   <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cb5ff"/><stop offset="1" stop-color="#0a6cff"/></linearGradient>
  </defs>
- <symbol id="sky" viewBox="0 0 1600 700" preserveAspectRatio="xMaxYMax slice"><rect width="1600" height="700" style="fill:var(--gs,url(#gs))"/><circle cx="1004" cy="392" r="300" style="fill:var(--gg,url(#gg))"/><circle cx="1004" cy="392" r="56" style="fill:var(--sun)"/></symbol>
+ <symbol id="sky" viewBox="0 0 1600 700" preserveAspectRatio="xMaxYMax slice"><rect width="1600" height="700" style="fill:var(--gs,url(#gs))"/><circle cx="1004" cy="392" r="300" style="fill:var(--gg,url(#gg))"/><circle cx="1004" cy="392" r="72" fill="#fff" style="opacity:var(--halo,0)"/><circle cx="1004" cy="392" r="56" style="fill:var(--sun)"/></symbol>
  <symbol id="clouds" viewBox="0 0 1600 700" preserveAspectRatio="xMaxYMax slice"><g style="fill:var(--cloud)" opacity="0.86"><rect x="990" y="430" width="150" height="15" rx="7.5"/><rect x="1024" y="417" width="92" height="15" rx="7.5"/><rect x="944" y="443" width="128" height="15" rx="7.5"/></g><g style="fill:var(--cloud)" opacity="0.86"><rect x="1056" y="118" width="165" height="16.5" rx="8.3"/><rect x="1093.4" y="103.7" width="101.2" height="16.5" rx="8.3"/><rect x="1005.4" y="132.3" width="140.8" height="16.5" rx="8.3"/></g><g style="fill:var(--cloud)" opacity="0.86"><rect x="150" y="52" width="195" height="19.5" rx="9.8"/><rect x="194.2" y="35.1" width="119.6" height="19.5" rx="9.8"/><rect x="90.2" y="68.9" width="166.4" height="19.5" rx="9.8"/></g><g style="fill:var(--cloud)" opacity="0.86"><rect x="740" y="66" width="127.5" height="12.8" rx="6.4"/><rect x="768.9" y="55" width="78.2" height="12.8" rx="6.4"/><rect x="700.9" y="77" width="108.8" height="12.8" rx="6.4"/></g></symbol>
  <symbol id="land" viewBox="0 0 1600 700" preserveAspectRatio="xMaxYMax slice">
   <path d="M0 556q70-40 150-44 50-32 130-28 66-22 124 4 76 2 120 34 90 8 156 34z" style="fill:var(--far)"/><path d="M470 556q40-34 96-40l26-22 84-6q34-20 92-4l40 24q72 6 116 48z" style="fill:var(--mid)"/><path d="M566 516l26-22 84-6q34-20 92-4l40 24q-130-16-242 8z" style="fill:var(--haze)" opacity="0.5"/><rect y="554" width="1600" height="146" style="fill:var(--gw,url(#gw))"/><g style="fill:var(--sun)" opacity="0.5"><rect x="612" y="561" width="58" height="2.5" rx="1.3"/><rect x="606" y="570" width="76" height="2.5" rx="1.3"/><rect x="618" y="580" width="48" height="2.5" rx="1.3"/><rect x="612" y="592" width="96" height="2.5" rx="1.3"/></g><g style="fill:var(--glint)" opacity="0.5"><rect x="60" y="588" width="120" height="3" rx="1.5"/><rect x="250" y="576" width="70" height="3" rx="1.5"/><rect x="330" y="608" width="150" height="3" rx="1.5"/><rect x="120" y="632" width="190" height="3" rx="1.5"/><rect x="440" y="594" width="86" height="3" rx="1.5"/><rect x="560" y="638" width="170" height="3" rx="1.5"/><rect x="30" y="668" width="130" height="3" rx="1.5"/><rect x="330" y="672" width="210" height="3" rx="1.5"/><rect x="640" y="676" width="120" height="3" rx="1.5"/><rect x="690" y="606" width="60" height="3" rx="1.5"/></g><path d="M712 568v-34q16 14 21 31z" style="fill:var(--sail,#fff)"/><path d="M708 568v-26q-10 12-13 24z" style="fill:var(--sail,#fff)" opacity=".72"/><path d="M692 571h46q-5 8-11 8h-25q-7 0-10-8z" style="fill:var(--r5)"/>
@@ -128,6 +147,7 @@
  <symbol id="prev" viewBox="0 0 24 24"><path d="M22 6v12l-10-6zM12 6v12L2 12z"/></symbol>
  <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 20V5M5 11l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="fetch" viewBox="0 0 24 24"><path d="M12 4v11M6.5 10l5.5 5.5L17.5 10M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M9.5 3.5a9 9 0 1 0 11 11 7.5 7.5 0 0 1-11-11z"/></symbol>
  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5q0-2.5 2.5-2.5t2.5 2.3q0 1.7-2.5 2.7v1.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1.3"/></symbol>
  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
@@ -137,16 +157,24 @@
  <symbol id="battery" viewBox="0 0 28 24"><rect x="1.5" y="6.5" width="21" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3.7" y="8.7" width="13" height="6.6" rx="1.5"/><path d="M24.5 10.2v3.6q1.6-.4 1.6-1.8t-1.6-1.8z"/></symbol>
 </svg>
 
+<!-- The bar by day is the Mac’s own menu bar; the one in dark is an island. style.css shows one of them. -->
 <nav class="bar g" aria-label="Main">
  <div id="notch" aria-hidden="true"></div>
  <a class="name" href="#mac">Ledge</a><a href="#windows">Windows</a><a href="#light">Compared</a><a href="#private">Privacy</a><a href="#install">Install</a><a href="#questions">Questions</a>
- <div class="end"><a class="dl" href="https://github.com/Kaiakaco/Ledge/releases/latest/download/Ledge.dmg">Download</a><span class="clock"></span></div>
+ <div class="end"><a class="dl" href="https://github.com/Kaiakaco/Ledge/releases/latest/download/Ledge.dmg">Download</a><button class="turn" aria-label="Switch to dark"><svg class="i" aria-hidden="true"><use href="#moon"/></svg></button><span class="clock"></span></div>
 </nav>
+<nav class="isle" aria-label="Main"><div class="plate">
+ <a class="name" href="#mac"><svg aria-hidden="true"><use href="#app"/></svg>Ledge</a>
+ <div class="links"><a href="#windows">Windows</a><a href="#light">Compared</a><a href="#private">Privacy</a><a href="#install">Install</a><a href="#questions">Questions</a></div>
+ <div class="end"><button class="turn" aria-label="Switch to light"><svg class="i" aria-hidden="true"><use href="#brightness"/></svg></button><a class="dl" href="https://github.com/Kaiakaco/Ledge/releases/latest/download/Ledge.dmg">Download<svg class="i" aria-hidden="true"><use href="#fetch"/></svg></a></div>
+</div></nav>
 <div id="hud" class="mac" aria-hidden="true"><svg class="i"><use id="hi" href="#volume"/></svg><i><u id="hb"></u></i><span id="ht"></span></div>
 
 <div id="mac">
 <header id="screen" class="g">
  <svg class="scene" aria-hidden="true"><use href="#sky"/></svg><svg class="scene drift" aria-hidden="true"><use href="#clouds"/></svg><svg class="scene" aria-hidden="true"><use href="#land"/></svg>
+ <!-- The sun and the moon turn day into night and back, like the button in the bar. -->
+ <svg id="sun" class="scene" viewBox="0 0 1600 700" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><circle cx="1004" cy="392" r="56"><title>Day or night</title></circle></svg>
  <div class="desk">
   <div class="hero">
    <h1>Turn the edges of your trackpad into controls</h1>

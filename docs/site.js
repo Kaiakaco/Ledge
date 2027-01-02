@@ -80,11 +80,12 @@ setInterval(()=>{
 let hudT;
 function hud(name,v,text){
  /* At the foot of the MacBook's screen (a little lower on a phone, where the player is), or under
-    the menu bar once that has scrolled away. */
- const bar=document.querySelector('nav').getBoundingClientRect().bottom+16;
- $('hud').style.top=clamp($('screen').getBoundingClientRect().bottom-(innerWidth>1000?84:34),bar,innerHeight-70)+'px';
+    the menu bar once that has scrolled away. It never covers the trackpad, which says the same. */
+ const bar=Math.max(...[...document.querySelectorAll('nav')].map(n=>n.getBoundingClientRect().bottom))+16;
+ const box=$('hud'),pad=$('pad').getBoundingClientRect(),y=clamp($('screen').getBoundingClientRect().bottom-(innerWidth>1000?84:34),bar,innerHeight-70);
+ box.style.top=y+'px';
  $('hi').setAttribute('href','#'+name);$('hb').style.transform=`scaleX(${clamp(v,0,1)})`;$('ht').textContent=S.exact?text:'';
- $('hud').classList.add('on');clearTimeout(hudT);hudT=setTimeout(()=>$('hud').classList.remove('on'),1300)}
+ box.classList.toggle('on',y+box.offsetHeight<=pad.top||y>=pad.bottom);clearTimeout(hudT);hudT=setTimeout(()=>box.classList.remove('on'),1300)}
 const percent=c=>c==='volume'&&muted?'Muted':Math.round(L[c]*100)+'%';
 const showLevel=c=>hud(c==='volume'&&muted?'muted':c,c==='volume'&&muted?0:L[c],percent(c));
 function step(c,n,fine){
@@ -446,6 +447,19 @@ function makePanel(root,uid){
 const panels=[];
 
 $('tryit').onclick=()=>{if(want===1)tried.clear();done=null;toTop();guide()};
+
+/* ---------- day and night ---------- */
+/* look() is at the top of index.html, where it runs before anything is drawn. The other version
+   spreads over the page from what was clicked: the switch in the bar, or the sun itself. */
+let turning;
+each('.turn,#sun circle',b=>b.onclick=e=>{
+ const page=document.documentElement,r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+ const swap=()=>{look(!page.classList.contains('black'));if(!e.detail)each('.turn',t=>{if(t.offsetWidth)t.focus()})};
+ if(!document.startViewTransition||still.matches)return swap();
+ const far=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+ for(const[k,v]of[['--x',x],['--y',y],['--r',far]])page.style.setProperty(k,v+'px');
+ page.classList.add('turning');const mine=turning=document.startViewTransition(swap);
+ mine.ready.catch(()=>{});mine.finished.finally(()=>{if(mine===turning)page.classList.remove('turning')})});
 
 /* ---------- the keyboard ---------- */
 /* The US layout, left to right: code, label, width in keys, where the label sits.

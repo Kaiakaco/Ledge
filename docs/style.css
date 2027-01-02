@@ -1,34 +1,36 @@
-/* Ledge's website. Light is a day on the coast, dark the same place at night. */
+/* Ledge's website. Light is a day on the coast. Dark is the same place by moonlight, in black and
+   silver with one blue light. The script at the top of index.html says which by putting the class
+   "black" on the page; light-dark(day, black) then picks the colour. */
 @font-face{font-family:Geologica;src:url(geologica.woff2) format("woff2");font-weight:100 900;font-display:swap}
 
 :root{
-  color-scheme:light dark;
+  color-scheme:light;
   /* One measure for the whole page: --pad is the width of the trackpad, --u the distance from one
      key to the next (as on a 14-inch MacBook Pro), --w the width of the content. */
-  --pad:clamp(380px,min(38vw,57svh),660px);
+  --pad:clamp(380px,min(38vw,55svh),660px);
   --u:calc(var(--pad)*.1465);
   --w:max(1240px,calc(var(--u)*17.1));
   --side:max(5vw,16px,(100vw - var(--w))/2);
   --air:clamp(72px,9vw,168px);
 
-  --bg:light-dark(#fff,#13151a); --ink:light-dark(#15181d,#f2f4f7); --soft:light-dark(#505865,#a9b1be); --line:light-dark(#d9dde3,#333841);
-  --blue:#0a63e6; --link:light-dark(#0a57cc,#82baff); --mark:light-dark(#cc4d22,#ff9366); --focus:light-dark(#0a63e6,#82baff);
-  --metal:light-dark(#d9dcdf,#34383f); --metal2:light-dark(#c0c5ca,#25282e); --plate:light-dark(#e3e6e9,#3b4048); --groove:light-dark(#979da6,#0e1013);
-  --on-metal:light-dark(#22262d,#eef0f4); --on-metal2:light-dark(#4b525d,#b7becb);
-  --rust:light-dark(#a23c1e,#4b2138); --sand:light-dark(#ffcf94,#2c2547); --on-sand:light-dark(#3a1509,#f2e9f6);
-  --card:light-dark(#f5f6f8,#24272e); --on-card:light-dark(#15181d,#f2f4f7); --card2:light-dark(#e7e9ed,#343942);
+  --bg:light-dark(#fff,#050506); --ink:light-dark(#15181d,#f4f4f2); --soft:light-dark(#505865,#979ba4); --line:light-dark(#d9dde3,#24262b);
+  --blue:light-dark(#0a63e6,#2b83ff); --link:light-dark(#0a57cc,#9cc7ff); --mark:light-dark(#cc4d22,#9cc7ff); --focus:light-dark(#0a63e6,#9cc7ff);
+  --metal:light-dark(#d9dcdf,#1b1c1f); --metal2:light-dark(#c0c5ca,#0c0d0f); --plate:light-dark(#e3e6e9,#1d1f23); --groove:light-dark(#979da6,#000);
+  --on-metal:light-dark(#22262d,#f1f1ef); --on-metal2:light-dark(#4b525d,#9a9ea7);
+  --rust:light-dark(#a23c1e,#08090b); --sand:light-dark(#ffcf94,#050506); --on-sand:light-dark(#3a1509,#f4f4f2);
+  --card:light-dark(#f5f6f8,#17181c); --on-card:light-dark(#15181d,#f1f1ef);
 
-  /* the coast */
-  --s1:light-dark(#0a46b4,#070d27); --s2:light-dark(#1f69d6,#1a2760); --s3:light-dark(#62a6f0,#5d4f9c);
-  --sun:light-dark(#fff3cf,#f6f1ff); --cloud:light-dark(#fff,#4d4b93);
-  --far:light-dark(#3877ca,#39397c); --mid:light-dark(#2b62b4,#2b2b66); --haze:light-dark(#5f9be4,#4a478f);
-  --sea1:light-dark(#2b7fdc,#27347a); --sea2:light-dark(#0a3c8f,#0a1030); --sea3:light-dark(#08306f,#080c26); --glint:light-dark(#cfe6ff,#8f9be0);
-  --r0:light-dark(#ffd6a0,#c98fa8); --rim:light-dark(#ffbf82,#a96a8a); --r1:light-dark(#f09353,#8f4f72); --r2:light-dark(#e2703a,#7c3f61);
-  --r3:light-dark(#cb5a2c,#693453); --r4:light-dark(#a94323,#532846); --r5:light-dark(#6f2617,#2a1229);
-  --g1:light-dark(#2f7a52,#2c5560); --g2:light-dark(#1b5240,#1a3644); --wall:light-dark(#cdd8ea,#9fa6cc); --lamp:light-dark(#5b7fb5,#ffd27a);
+  /* the coast: sky, sun or moon, sea, rock from lit to dark, trees, the house and the boat */
+  --s1:light-dark(#0a46b4,#030304); --s2:light-dark(#1f69d6,#0c0e13); --s3:light-dark(#62a6f0,#2a303b);
+  --sun:light-dark(#fff3cf,#eef2f8); --cloud:light-dark(#fff,#20242d);
+  --far:light-dark(#3877ca,#14171d); --mid:light-dark(#2b62b4,#0e1015); --haze:light-dark(#5f9be4,#1c2028);
+  --sea1:light-dark(#2b7fdc,#11141a); --sea2:light-dark(#0a3c8f,#040506); --sea3:light-dark(#08306f,#010102); --glint:light-dark(#cfe6ff,#a3adbe);
+  --r0:light-dark(#ffd6a0,#666c77); --rim:light-dark(#ffbf82,#bcc4d1); --r1:light-dark(#f09353,#3d414a); --r2:light-dark(#e2703a,#2e3138);
+  --r3:light-dark(#cb5a2c,#25282e); --r4:light-dark(#a94323,#1b1d22); --r5:light-dark(#6f2617,#060708);
+  --g1:light-dark(#2f7a52,#20252a); --g2:light-dark(#1b5240,#101316);
+  --front:light-dark(#fff,#aab2c0); --wall:light-dark(#cdd8ea,#6c7483); --lamp:light-dark(#5b7fb5,#ffcf86); --sail:light-dark(#fff,#dfe4ec);
 }
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+html.black{color-scheme:dark}
 @property --k{syntax:"<number>";inherits:true;initial-value:.5}
 
 *{box-sizing:border-box;min-width:0}
@@ -69,6 +71,17 @@ button{cursor:pointer}
 .bar .dl:hover{text-decoration:none;background:#e6f0ff}
 .top .bar .dl{opacity:0;visibility:hidden}
 .clock{font-variant-numeric:tabular-nums;white-space:nowrap}
+.turn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none}
+.turn .i{width:19px;height:19px}
+.turn:hover{background:#ffffff26}
+/* the sun and the moon are a switch too: an unseen circle lies exactly over the one in the picture */
+#sun{z-index:0;pointer-events:none}
+#sun circle{fill:transparent;pointer-events:all;cursor:pointer}
+#screen:has(#sun circle:hover){--halo:.26}
+::view-transition{pointer-events:none}
+.turning::view-transition-old(root),.turning::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.turning::view-transition-new(root){animation:spread .9s cubic-bezier(.5,0,.2,1)}
+@keyframes spread{from{clip-path:circle(0 at var(--x) var(--y))}to{clip-path:circle(var(--r) at var(--x) var(--y))}}
 
 /* ---------- the MacBook ---------- */
 /* On a large window the deck is pinned while the screen scrolls off it, which uncovers the whole
@@ -83,7 +96,7 @@ button{cursor:pointer}
 h1{font-size:clamp(33px,min(4vw,6.7svh),84px)}
 .hero p{font-size:clamp(16px,min(1.25vw,2.1svh),23px);line-height:1.45;margin:.75em 0 1.05em;max-width:33em}
 .hero .get{font-size:clamp(14px,.9em,18px)}
-#player{width:22em;flex:none;font-size:clamp(14px,calc(var(--u)*.18),18px);border-radius:16px;background:#14181ff2;box-shadow:0 18px 40px #0006,inset 0 0 0 1px #fff3;padding:1em;display:grid;grid-template-columns:5.1em 1fr;gap:4px 1em;align-items:center;cursor:pointer;transition:transform .3s,opacity .3s}
+#player{position:relative;width:22em;flex:none;font-size:clamp(14px,calc(var(--u)*.18),18px);border-radius:16px;background:#14181ff2;box-shadow:0 18px 40px #0006,inset 0 0 0 1px #fff3;padding:1em;display:grid;grid-template-columns:5.1em 1fr;gap:4px 1em;align-items:center;cursor:pointer;transition:transform .3s,opacity .3s}
 #art{width:5.1em;height:5.1em;border-radius:9px;display:block}
 #song{font-weight:650;font-size:1.14em;line-height:1.25}
 #by{font-size:max(13px,.92em);color:#c3cad6}
@@ -468,7 +481,13 @@ details p{padding:0 3em 1.5em 0;max-width:42em;color:var(--on-metal2)}
 
 /* ---------- the end of the day ---------- */
 #end{position:relative;isolation:isolate;overflow:hidden;color:#fff;--focus:#fff;background:var(--s2);min-height:clamp(560px,52vw,1100px);padding-top:var(--air)}
-.dusk{--s1:#2a2366;--s2:#8a3f86;--s3:#ffb07a;--sun:#ffe6b8;--cloud:#e79a9b;--far:#8a4d92;--mid:#6c3a80;--haze:#b0668f;--sea1:#a8568c;--sea2:#2a2160;--sea3:#1e184a;--glint:#ffd0b0;--r0:#ffc795;--rim:#f59c74;--r1:#dd765c;--r2:#c05a52;--r3:#a04650;--r4:#7c3449;--r5:#40193a;--g1:#4a4a5e;--g2:#2c2c48;--wall:#c9a5bd;--lamp:#ffdf8a}
+.dusk{
+  --s1:light-dark(#2a2366,#040405); --s2:light-dark(#8a3f86,#14161c); --s3:light-dark(#ffb07a,#6d5f58); --sun:light-dark(#ffe6b8,#f3ece0); --cloud:light-dark(#e79a9b,#2c2c33); --far:light-dark(#8a4d92,#1b1c22);
+  --mid:light-dark(#6c3a80,#111217); --haze:light-dark(#b0668f,#2a2a30); --sea1:light-dark(#a8568c,#2a2829); --sea2:light-dark(#2a2160,#060607); --sea3:light-dark(#1e184a,#020202); --glint:light-dark(#ffd0b0,#b9ab9c);
+  --r0:light-dark(#ffc795,#7d756e); --rim:light-dark(#f59c74,#d8c8b6); --r1:light-dark(#dd765c,#45434a); --r2:light-dark(#c05a52,#33333a); --r3:light-dark(#a04650,#28282e); --r4:light-dark(#7c3449,#1c1c21);
+  --r5:light-dark(#40193a,#070708); --g1:light-dark(#4a4a5e,#25282c); --g2:light-dark(#2c2c48,#121417); --wall:light-dark(#c9a5bd,#6f6c70); --front:light-dark(#fff,#b5aca5); --lamp:light-dark(#ffdf8a,#ffcf86);
+  --sail:light-dark(#fff,#e6e0d8);
+}
 #end h2{font-size:clamp(38px,min(5.6vw,calc(var(--u)*1.1)),104px);max-width:9em}
 #end .get{margin-top:1.8em}
 #end .get span{max-width:23em}
@@ -489,10 +508,72 @@ footer a{display:inline-block;padding:4px 0;color:#fff}
 @keyframes rise{from{transform:translateY(70px) scale(.95)}}
 @keyframes drop{from{transform:translateY(-210px)}60%{transform:none}78%{transform:translateY(-9px)}to{transform:none}}
 
+/* ---------- dark: what changes besides the colours ---------- */
+.black h1,.black h2,.black .big{font-weight:500}
+.black h3,.black thead th{font-weight:550}
+.black .btn,.black .btn.solid,.black #race{background:#f4f4f2;color:#08090b}
+.black .btn{border-radius:999px;box-shadow:0 14px 34px -16px #fff6}
+.black .btn:hover{background:#fff}
+html.black{scroll-padding-top:0}
+
+/* the bar: spread out over the top of the page, and drawn together into an island once you scroll */
+.isle{display:none}
+.black .bar{display:none}
+.black .isle{position:fixed;z-index:30;inset:0 0 auto;display:flex;justify-content:center;padding:calc(14px + env(safe-area-inset-top,0px)) max(var(--side),16px) 0;pointer-events:none;font-size:14.5px;color:#f4f4f2}
+.plate{pointer-events:auto;display:grid;grid-template-columns:1fr auto 1fr;column-gap:12px;align-items:center;width:100%;max-width:var(--w);height:54px;padding:0;border-radius:999px;background:#0e0f1200;box-shadow:inset 0 0 0 1px #ffffff00,0 24px 50px -20px #0000;transition:max-width .65s cubic-bezier(.22,.9,.24,1),padding .65s cubic-bezier(.22,.9,.24,1),background .35s,box-shadow .35s}
+.scrolled .plate{max-width:834px;padding:0 7px 0 18px;background:#0e0f12d1;backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:inset 0 0 0 1px #ffffff1f,0 24px 50px -20px #000}
+.isle a{text-decoration:none;color:inherit}
+.isle .name{justify-self:start;display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.isle .name svg{width:28px;height:28px;display:block}
+.links{display:flex;gap:4px}
+.links a{position:relative;display:flex;align-items:center;min-height:44px;padding:0 10px;color:#a9adb6;transition:color .2s}
+.links a::after{content:"";position:absolute;left:10px;right:10px;bottom:10px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:100% 0;transition:transform .35s cubic-bezier(.22,.9,.24,1)}
+.links a:hover{color:#fff}
+.links a:hover::after{transform:none;transform-origin:0 0}
+.isle .end{justify-self:end;display:flex;align-items:center;gap:4px}
+.isle .dl{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 15px 0 18px;border-radius:999px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff26;font-weight:550;transition:background .25s,color .25s}
+.isle .dl:hover{background:#f4f4f2;color:#08090b}
+.isle .dl .i{width:17px;height:17px;color:#9cc7ff}
+.isle .dl:hover .i{color:inherit}
+
+/* the MacBook in black */
+.black #screen{padding-top:calc(70px + env(safe-area-inset-top,0px));border-bottom-color:#000;box-shadow:0 1px 0 #ffffff1c,0 18px 34px -10px #000}
+.black #screen::after{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:130px;background:linear-gradient(#050506e6,#05050600)}
+.black #deck{background:radial-gradient(70% 60% at 50% 100%,#26282d,#0000),linear-gradient(var(--metal),var(--metal2))}
+.black #player,.black #hud,.black #find,.black #say,.black #told{background:#121317f5}
+.black #keys{box-shadow:0 0 0 1px #000,0 1.5px 0 1px #ffffff1a}
+.black #mid p{color:#9a9ea7}
+/* everything in the pictures is black and silver too; colour is left to what a finger touches */
+.black #art,.black #dock svg,.black .sdock svg,.black #apps svg{filter:grayscale(1)}
+.black #tb i{background:#5d616a}
+
+/* sections: black on black, told apart by light rather than by colour */
+.black #windows{background:radial-gradient(70% 80% at 72% 42%,#1c1f26,#08090b 72%)}
+.black #light{background:linear-gradient(#12151b,#030304 80%)}
+.black #yours{scroll-margin-top:44px}
+.black #private{background:#050506;border-top:1px solid #1c1e22}
+.black #private li{border-top:1px solid #ffffff38}
+.black #private p{color:var(--soft)}
+.black #questions{background:#0a0b0d;border-top:1px solid #1c1e22}
+.black .pad9 button{background:#ffffff12;box-shadow:inset 0 0 0 1px #ffffff1a}
+.black .pad9 button:hover{background:#ffffff26}
+.black .offs{color:#c9ccd3}
+.black .offs label{border-color:#ffffff26}
+.black #desktop{box-shadow:0 0 0 12px #000,0 0 0 13px #ffffff2b,0 50px 90px -20px #000}
+.black #stage{box-shadow:0 0 0 12px #000,0 0 0 13px #ffffff2b,0 40px 80px -20px #000}
+.black .strip,.black #stage .mb{background:#00000080}
+.black #steps .now{background:#16181c;box-shadow:inset 0 0 0 1px #ffffff2b}
+.black #steps .now p{color:#c4c8d0}
+.black #end .btn{color:#08090b}
+.black #end{border-top:1px solid #1c1e22}
+.black footer{background:#000;color:#a9adb6}
+.black footer a{color:#f1f1ef}
+
 /* ---------- smaller windows ---------- */
 @media(max-width:1239px){#notch{display:none}}
 @media(max-width:1100px){:root{--pad:min(560px,100vw - 32px)}}
 @media(max-width:1000px){
+  #sun{display:none}
   .desk{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:20px;padding-bottom:28px}
   .hero{max-width:620px}
   #player{width:auto}
@@ -533,6 +614,9 @@ footer a{display:inline-block;padding:4px 0;color:#fff}
   th,td,tbody th{width:auto;border:0;padding:0}
   td::before{content:attr(data-l) ": "}
 }
+@media(max-width:860px){.links{display:none}.plate{grid-template-columns:1fr auto}.scrolled .plate{max-width:372px}}
+@media(max-width:380px){.isle .dl .i{display:none}.isle .dl{padding:0 15px}}
+@media(max-width:1000px){.black #screen{background:var(--s1)}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
   html{scroll-behavior:auto}
