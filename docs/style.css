@@ -1,6 +1,6 @@
-/* Ledge's website: one design in two palettes. Light is a day on the coast. Dark is the same place by
-   moonlight, in black and silver with one blue light. The script at the top of index.html says which
-   by putting the class "black" on the page; light-dark(light, dark) then picks the colour. */
+/* Ledge's website: one design in two palettes. Light is a day on the coast. Dark is a black page with
+   the same coast at night, under the moon. The script at the top of index.html says which by putting
+   the class "black" on the page; light-dark(light, dark) then picks the colour. */
 @font-face{font-family:Geologica;src:url(geologica.woff2) format("woff2");font-weight:100 900;font-display:swap}
 
 :root{
@@ -22,15 +22,15 @@
   /* whatever floats: the bar, the player, the volume display, Spotlight, messages */
   --glass:light-dark(#fffffff2,#121317f5); --on-glass:light-dark(#15181d,#f4f4f2); --rim-glass:light-dark(#0b1b3324,#ffffff26);
 
-  /* the coast: sky, sun or moon, sea, rock from lit to dark, trees, the house and the boat */
-  --s1:light-dark(#0a46b4,#030304); --s2:light-dark(#1f69d6,#0c0e13); --s3:light-dark(#62a6f0,#2a303b);
-  --sun:light-dark(#fff3cf,#eef2f8); --cloud:light-dark(#fff,#20242d);
-  --far:light-dark(#3877ca,#14171d); --mid:light-dark(#2b62b4,#0e1015); --haze:light-dark(#5f9be4,#1c2028);
-  --sea1:light-dark(#2b7fdc,#11141a); --sea2:light-dark(#0a3c8f,#040506); --sea3:light-dark(#08306f,#010102); --glint:light-dark(#cfe6ff,#a3adbe);
-  --r0:light-dark(#ffd6a0,#666c77); --rim:light-dark(#ffbf82,#bcc4d1); --r1:light-dark(#f09353,#3d414a); --r2:light-dark(#e2703a,#2e3138);
-  --r3:light-dark(#cb5a2c,#25282e); --r4:light-dark(#a94323,#1b1d22); --r5:light-dark(#6f2617,#060708);
-  --g1:light-dark(#2f7a52,#20252a); --g2:light-dark(#1b5240,#101316);
-  --front:light-dark(#fff,#aab2c0); --wall:light-dark(#cdd8ea,#6c7483); --lamp:light-dark(#5b7fb5,#ffcf86); --sail:light-dark(#fff,#dfe4ec);
+  /* the coast: sky, sun or moon and stars, sea, rock from lit to dark, trees, the house and the boat */
+  --s1:light-dark(#0a46b4,#070d27); --s2:light-dark(#1f69d6,#1a2760); --s3:light-dark(#62a6f0,#5d4f9c);
+  --sun:light-dark(#fff3cf,#f6f1ff); --cloud:light-dark(#fff,#4d4b93);
+  --far:light-dark(#3877ca,#39397c); --mid:light-dark(#2b62b4,#2b2b66); --haze:light-dark(#5f9be4,#4a478f);
+  --sea1:light-dark(#2b7fdc,#27347a); --sea2:light-dark(#0a3c8f,#0a1030); --sea3:light-dark(#08306f,#080c26); --glint:light-dark(#cfe6ff,#8f9be0);
+  --r0:light-dark(#ffd6a0,#c98fa8); --rim:light-dark(#ffbf82,#a96a8a); --r1:light-dark(#f09353,#8f4f72); --r2:light-dark(#e2703a,#7c3f61);
+  --r3:light-dark(#cb5a2c,#693453); --r4:light-dark(#a94323,#532846); --r5:light-dark(#6f2617,#2a1229);
+  --g1:light-dark(#2f7a52,#2c5560); --g2:light-dark(#1b5240,#1a3644);
+  --front:light-dark(#fff,#f1eefc); --wall:light-dark(#cdd8ea,#9fa6cc); --lamp:light-dark(#5b7fb5,#ffd27a); --sail:light-dark(#fff,#f6f3ff); --star:light-dark(#0000,#e9e4ff);
 }
 html.black{color-scheme:dark}
 @property --k{syntax:"<number>";inherits:true;initial-value:.5}
@@ -103,8 +103,8 @@ button{cursor:pointer}
 #screen{position:relative;z-index:2;isolation:isolate;overflow:hidden;display:flex;color:#fff;--focus:#fff;padding-top:calc(70px + env(safe-area-inset-top,0px));min-height:clamp(340px,min(44svh,34vw),760px);background:var(--s2);border-bottom:14px solid light-dark(#050607,#000);border-radius:0 0 26px 26px;box-shadow:0 1px 0 light-dark(#0000,#ffffff1c),0 18px 34px -10px #000}
 /* so that words can be read over the pictures: the sky comes down over the cliffs behind the bar,
    and smaller text has a soft glow in the colour of the sky */
-#screen{--shade:light-dark(#0a43ad,#050506)}
-#end{--shade:light-dark(#2a2366,#040405)}
+#screen{--shade:light-dark(#0a43ad,#070d27)}
+#end{--shade:light-dark(#2a2366,#0a0a26)}
 #screen::after{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:150px;background:linear-gradient(var(--shade),color-mix(in srgb,var(--shade) 78%,#0000) 41%,#0000)}
 .hero p,.hero .get span,#end .get span{text-shadow:0 0 5px color-mix(in srgb,var(--shade) 75%,#0000),0 0 16px var(--shade),0 0 30px var(--shade)}
 #screen .scene{inset:auto 0 -5vw;height:max(43.75vw,100% + 5vw)}
@@ -131,7 +131,7 @@ h1{font-size:clamp(33px,min(4vw,6.7svh),84px)}
 #screen.show-desk #player{transform:translateX(130%);opacity:0}
 #screen.all #player{transform:scale(.72)}
 #over{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;text-align:center;gap:6px;border:0;color:#fff;width:100%;background:none}
-#over.lock{background:light-dark(#0a2050d9,#050506e6)}
+#over.lock{background:light-dark(#0a2050d9,#070d27e0)}
 #over.sleep{background:#000;cursor:none}
 #over.flash{background:#fff;animation:flash .5s forwards;pointer-events:none}
 #over b{font-size:clamp(56px,9vw,104px);line-height:1;font-weight:600}
@@ -322,7 +322,7 @@ h1{font-size:clamp(33px,min(4vw,6.7svh),84px)}
 .view .nib{width:22px;height:22px;margin-bottom:-12px;transform:rotate(45deg);border-radius:5px 0 0 0;background:var(--card)}
 
 /* ---------- windows ---------- */
-#windows{background:radial-gradient(70% 80% at 72% 42%,light-dark(#c65a30,#1c1f26),var(--rust) 72%);color:#fff;--focus:#fff}
+#windows{background:radial-gradient(70% 80% at 72% 42%,light-dark(#c65a30,#221d47),var(--rust) 72%);color:#fff;--focus:#fff}
 #windows .try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.25fr);column-gap:clamp(28px,4.5vw,84px)}
 #windows .words{grid-row:span 2;align-self:center}
 .pad9{display:grid;grid-template-columns:repeat(3,56px);gap:8px;margin-top:1.8em}
@@ -366,7 +366,7 @@ h1{font-size:clamp(33px,min(4vw,6.7svh),84px)}
 #spread ul{padding:10px;font-size:clamp(13px,1.5cqw,17px)}
 
 /* ---------- a drop for every time it wakes ---------- */
-#light{position:relative;isolation:isolate;color:#fff;--focus:#fff;background:linear-gradient(light-dark(#2b7fdc,#12151b),light-dark(#0a3c8f,#030304) 80%);overflow:hidden;display:flex;flex-direction:column;min-height:clamp(640px,100svh,max(680px,62vw))}
+#light{position:relative;isolation:isolate;color:#fff;--focus:#fff;background:linear-gradient(light-dark(#2b7fdc,#1f2a68),light-dark(#0a3c8f,#070b22) 80%);overflow:hidden;display:flex;flex-direction:column;min-height:clamp(640px,100svh,max(680px,62vw))}
 #sea{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 #light .words{padding-top:var(--air)}
 #light h2{max-width:13em}
@@ -503,18 +503,18 @@ details p{padding:0 3em 1.5em 0;max-width:42em;color:var(--on-metal2)}
 /* ---------- the end of the day ---------- */
 #end{border-top:1px solid var(--edge);position:relative;isolation:isolate;overflow:hidden;color:#fff;--focus:#fff;background:var(--s2);min-height:clamp(560px,52vw,1100px);padding-top:var(--air)}
 .dusk{
-  --s1:light-dark(#2a2366,#040405); --s2:light-dark(#8a3f86,#14161c); --s3:light-dark(#ffb07a,#6d5f58); --sun:light-dark(#ffe6b8,#f3ece0); --cloud:light-dark(#e79a9b,#2c2c33); --far:light-dark(#8a4d92,#1b1c22);
-  --mid:light-dark(#6c3a80,#111217); --haze:light-dark(#b0668f,#2a2a30); --sea1:light-dark(#a8568c,#2a2829); --sea2:light-dark(#2a2160,#060607); --sea3:light-dark(#1e184a,#020202); --glint:light-dark(#ffd0b0,#b9ab9c);
-  --r0:light-dark(#ffc795,#7d756e); --rim:light-dark(#f59c74,#d8c8b6); --r1:light-dark(#dd765c,#45434a); --r2:light-dark(#c05a52,#33333a); --r3:light-dark(#a04650,#28282e); --r4:light-dark(#7c3449,#1c1c21);
-  --r5:light-dark(#40193a,#070708); --g1:light-dark(#4a4a5e,#25282c); --g2:light-dark(#2c2c48,#121417); --wall:light-dark(#c9a5bd,#6f6c70); --front:light-dark(#fff,#b5aca5); --lamp:light-dark(#ffdf8a,#ffcf86);
-  --sail:light-dark(#fff,#e6e0d8);
+  --s1:light-dark(#2a2366,#0a0a26); --s2:light-dark(#8a3f86,#2b2360); --s3:light-dark(#ffb07a,#8a5a96); --sun:light-dark(#ffe6b8,#fbf1ff); --cloud:light-dark(#e79a9b,#5a4a8c); --far:light-dark(#8a4d92,#46397a);
+  --mid:light-dark(#6c3a80,#332a66); --haze:light-dark(#b0668f,#5f4b8c); --sea1:light-dark(#a8568c,#40347c); --sea2:light-dark(#2a2160,#0d0b2c); --sea3:light-dark(#1e184a,#080720); --glint:light-dark(#ffd0b0,#b29be0);
+  --r0:light-dark(#ffc795,#d79bab); --rim:light-dark(#f59c74,#b87590); --r1:light-dark(#dd765c,#9a5676); --r2:light-dark(#c05a52,#834463); --r3:light-dark(#a04650,#6d3755); --r4:light-dark(#7c3449,#562a48);
+  --r5:light-dark(#40193a,#2a1229); --g1:light-dark(#4a4a5e,#31525f); --g2:light-dark(#2c2c48,#1c3344); --wall:light-dark(#c9a5bd,#a9a0cc); --front:light-dark(#fff,#f1eefc); --lamp:light-dark(#ffdf8a,#ffd27a);
+  --sail:light-dark(#fff,#f6f3ff);
 }
 #end h2{font-size:clamp(38px,min(5.6vw,calc(var(--u)*1.1)),104px);max-width:9em}
 #end .get{margin-top:1.8em}
 #end .get span{max-width:23em}
 #end a:not(.btn){color:#fff}
 #end .btn{color:light-dark(#5a2468,#08090b)}
-footer{background:light-dark(#1e184a,#000);color:light-dark(#fff,#a9adb6);--focus:#fff;padding-block:28px calc(28px + env(safe-area-inset-bottom,0px));font-size:14.500px}
+footer{background:light-dark(#1e184a,#07061a);color:light-dark(#fff,#a9adb6);--focus:#fff;padding-block:28px calc(28px + env(safe-area-inset-bottom,0px));font-size:14.500px}
 footer .in{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
 footer a{display:inline-block;padding:4px 0;color:light-dark(#fff,#f1f1ef)}
 
@@ -528,10 +528,6 @@ footer a{display:inline-block;padding:4px 0;color:light-dark(#fff,#f1f1ef)}
 }
 @keyframes rise{from{transform:translateY(70px) scale(.95)}}
 @keyframes drop{from{transform:translateY(-210px)}60%{transform:none}78%{transform:translateY(-9px)}to{transform:none}}
-
-/* ---------- dark only: the pictures go without colour, which is left to what a finger touches ---------- */
-.black #art,.black #dock svg,.black .sdock svg,.black #apps svg{filter:grayscale(1)}
-.black #tb i{background:#5d616a}
 
 /* ---------- smaller windows ---------- */
 @media(max-width:1100px){:root{--pad:min(560px,100vw - 32px)}}
