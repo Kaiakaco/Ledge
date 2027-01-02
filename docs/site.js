@@ -1,6 +1,6 @@
 /* Ledge's website. The MacBook at the top works: its gestures follow Sources/engine.c and
    Sources/windowgesture.c, its settings Sources/settings.c, and the panel Sources/panel.m.
-   No libraries, and nothing is sent anywhere. */
+   No libraries, and nothing is sent anywhere. Free software under the GPL-3.0, like the rest of Ledge. */
 {
 const $=id=>document.getElementById(id);
 const each=(q,f,el=document)=>el.querySelectorAll(q).forEach(f);
@@ -81,7 +81,8 @@ let hudT;
 function hud(name,v,text){
  /* At the foot of the MacBook's screen (a little lower on a phone, where the player is), or under
     the menu bar once that has scrolled away. */
- $('hud').style.top=clamp($('screen').getBoundingClientRect().bottom-(innerWidth>1000?84:34),60,innerHeight-70)+'px';
+ const bar=document.querySelector('nav').getBoundingClientRect().bottom+16;
+ $('hud').style.top=clamp($('screen').getBoundingClientRect().bottom-(innerWidth>1000?84:34),bar,innerHeight-70)+'px';
  $('hi').setAttribute('href','#'+name);$('hb').style.transform=`scaleX(${clamp(v,0,1)})`;$('ht').textContent=S.exact?text:'';
  $('hud').classList.add('on');clearTimeout(hudT);hudT=setTimeout(()=>$('hud').classList.remove('on'),1300)}
 const percent=c=>c==='volume'&&muted?'Muted':Math.round(L[c]*100)+'%';
@@ -115,7 +116,7 @@ function toggle(c){const s=$('screen');s.classList.toggle(c);s.classList.remove(
 
 const go=id=>()=>$(id).scrollIntoView();
 const toTop=()=>scrollTo({top:0});
-const THINGS=[['Play or pause the music',()=>play(!playing)],['Lock the screen',()=>lock()],['Screenshot an area',()=>openArea()],['Change what each edge does',()=>openPanel(true)],
+const THINGS=[['Play or pause the music',()=>play(!playing)],['Lock the screen',()=>lock()],['Screenshot an area',()=>openArea()],['Change what each edge does',go('yours')],
  ['Next song',()=>skip(1)],['Race: hit five exact levels',()=>startRace()],['Move windows by swiping',go('windows')],['Ledge and Brink compared',go('light')],['Privacy',go('private')],['Practise installing Ledge',go('install')],['Questions and answers',go('questions')],['Download Ledge',go('end')]];
 let found=[];
 function openFind(){$('find').hidden=false;$('q').value='';hits();setTimeout(()=>$('q').focus({preventScroll:true}),30)}
@@ -431,7 +432,7 @@ function makePanel(root,uid){
   const s=e.target.closest('.sw'),d=e.target.closest('[data-do]')?.dataset.do;
   if(s){stopShow();setting(s.dataset.s,!S[s.dataset.s])}
   if(d==='corners'){const on=q('.pic').classList.toggle('corners');q('[data-do=corners]').textContent=on?'Done':'Choose…'}
-  if(d==='help'){openPanel(false);tried.clear();want=1;done=null;toTop();guide()}
+  if(d==='help'){tried.clear();want=1;done=null;toTop();guide()}
   if(d==='settings'||d==='back'){open(d==='back'?'main':'set');q(d==='back'?'[data-do=settings]':'.back').focus({preventScroll:true})}
   if(d==='more'){more=!more;prefs();api.settings();q('[data-do=more]').focus({preventScroll:true})}
   if(d==='quit')setting('on',false);
@@ -444,13 +445,7 @@ function makePanel(root,uid){
  return api}
 const panels=[];
 
-function openPanel(on){
- $('pop').hidden=!on;$('menu').setAttribute('aria-expanded',on);
- if(on){stopShow();if(!panels[1]){panels[1]=makePanel($('pop'),'p')}panels[1].settings();$('p-right')?.focus({preventScroll:true})}}
-$('menu').onclick=()=>openPanel($('pop').hidden);
 $('tryit').onclick=()=>{if(want===1)tried.clear();done=null;toTop();guide()};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pop').hidden){openPanel(false);$('menu').focus()}});
-addEventListener('pointerdown',e=>{if(!$('pop').hidden&&!e.target.closest('#pop,#menu,#pad'))openPanel(false)});
 
 /* ---------- the keyboard ---------- */
 /* The US layout, left to right: code, label, width in keys, where the label sits.
@@ -619,36 +614,111 @@ new IntersectionObserver(([e])=>{
  if(seaOn&&!was){lastB=Math.floor(secs()*PER_SECOND);lastL=Math.floor(secs()/60);requestAnimationFrame(wave)}}).observe(sea);
 
 /* ---------- practising the install ---------- */
-let at=0;const stage=$('stage'),backdrop='<svg class="scene" aria-hidden="true"><use href="#scene"/></svg>',ledgeIcon='<button class="ico" id="li"><svg aria-hidden="true"><use href="#app"/></svg>Ledge</button>';
-const VIEWS=[
- ()=>`<div class="w" style="overflow:visible"><b style="border-radius:13px 13px 0 0">Install Ledge</b><div class="drag">${ledgeIcon}<svg class="i arr" aria-hidden="true" style="rotate:90deg"><use href="#arrow"/></svg><div id="apps"><svg aria-hidden="true"><use href="#folder"/></svg>Applications</div></div></div>`,
- ()=>`<div class="w"><b>Applications</b><div class="drag">${ledgeIcon}</div><p style="text-align:center;padding:0 16px 20px">Click Ledge to open it</p></div>`,
- ()=>`<div class="w dlg"><div><strong>“Ledge” Not Opened</strong><p>Your Mac can’t check it.</p><div class="two2"><button class="yes" id="ok">Done</button><button class="no" id="bin">Move to Trash</button></div></div></div>`,
- ()=>`<div class="w"><b>Privacy &amp; Security</b><div style="padding:.6em 1.3em"><div class="prow">Location Services</div><div class="prow">Accessibility</div><div class="prow"><span><strong>Security</strong><br>“Ledge” was blocked to protect your Mac.</span><button class="yes" id="any" style="flex:none">Open Anyway</button></div></div></div>`,
- ()=>`<div class="w dlg"><div><strong>Ledge is open</strong><p>Look for its trackpad icon in the menu bar. Now do it for real.</p><div class="two2"><button class="no" id="again">Practise again</button></div></div></div>`];
-function walk(n,note='',focus=false){
- at=n;stage.innerHTML=backdrop+`<div class="mb">${n===4?icon('tray'):''}</div>`+VIEWS[n]()+`<p role="status" style="position:absolute;left:16px;right:16px;bottom:12px;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 6px #000c">${note}</p>`;
- [...$('steps').children].forEach((l,i)=>l.className=i===n?'now':i<n?'ok':'');
- if(focus)stage.querySelector('button')?.focus({preventScroll:true})}
+/* The pages of this little Mac, and the step beside it that each belongs to. */
+const PAGES=['dmg','apps','blocked','desk','system','privacy','sure','touch','open'],STEP_OF=[0,1,2,3,4,5,6,6,7];
+const stage=$('stage');let at='dmg',helpT;
+const GLYPHS={
+ wifi:'<path d="M3.5 10q8.5-7 17 0M6.8 13.7q5.2-4.4 10.4 0"/><circle class="s" cx="12" cy="17.3" r="1.7"/>',
+ net:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4q-6 8 0 16M12 4q6 8 0 16"/>',
+ batt:'<rect x="3" y="8" width="15" height="8" rx="2.5"/><path d="M20.5 11v2M6.5 11v2M10 11v2"/>',
+ gear:'<circle cx="12" cy="12" r="5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9L18 18M18 6l-2.1 2.1M8.1 15.9L6 18"/>',
+ person:'<circle class="s" cx="12" cy="5.8" r="1.9"/><path d="M6 9.5l4.5 1.3v3.2l-2 5.5M18 9.5l-4.5 1.3v3.2l2 5.5M10.5 11h3"/>',
+ half:'<circle cx="12" cy="12" r="7.5"/><path class="s" d="M12 4.5a7.5 7.5 0 0 1 0 15z"/>',
+ dock:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M8 15.5h8"/>',
+ screen:'<rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6M12 16v4"/>',
+ flower:'<circle cx="12" cy="12" r="2"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.3 6.3l2.9 2.9M14.8 14.8l2.9 2.9M17.7 6.3l-2.9 2.9M9.2 14.8l-2.9 2.9"/>',
+ bell:'<path d="M6.5 16.5q1.5-1.5 1.5-5a4 4 0 0 1 8 0q0 3.5 1.5 5zM10.5 19.5h3"/>',
+ vol:'<path class="s" d="M4 9.5v5h3l4 3.5V6L7 9.5z"/><path d="M14.5 9.5q2 2.5 0 5M17 7q4 5 0 10"/>',
+ moon:'<path class="s" d="M14.5 4.5a8 8 0 1 0 5 10.5 7 7 0 0 1-5-10.5z"/>',
+ glass:'<path d="M7 4h10M7 20h10M8 4q0 5 4 8 4-3 4-8M8 20q0-5 4-8 4 3 4 8"/>',
+ lock:'<rect class="s" x="6" y="11" width="12" height="8.5" rx="2"/><path d="M8.5 11V8.5a3.5 3.5 0 0 1 7 0V11"/>',
+ hand:'<path class="s" d="M7 12.5v-5a1.3 1.3 0 0 1 2.6 0V5.3a1.3 1.3 0 0 1 2.6 0v-.5a1.3 1.3 0 0 1 2.6 0v1.5a1.3 1.3 0 0 1 2.6 0V15q0 5-5 5-3 0-4.6-2.3l-3-4.2q-.6-1.2.4-1.7 1-.4 1.8.7z"/>',
+ print:'<path d="M7 10a5 5 0 0 1 10 0v3q0 3-1 5.5M9.5 19q1-2.5 1-6v-2.5a1.5 1.5 0 0 1 3 0V13q0 4-1.3 7M7 13.5q0 2-.8 3.8"/>',
+ keys:'<rect x="3" y="7" width="18" height="10.5" rx="2"/><path d="M6.5 10.5h.01M10 10.5h.01M13.5 10.5h.01M17 10.5h.01M8 14h8"/>',
+ pad:'<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M17 9v6"/>',
+ pin:'<path class="s" d="M12 4a5.5 5.5 0 0 1 5.5 5.5q0 4-5.5 10.5-5.5-6.5-5.5-10.5A5.5 5.5 0 0 1 12 4z"/>',
+ cal:'<rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.5v3M15.5 3.5v3"/>',
+ people:'<circle class="s" cx="12" cy="8.5" r="3.3"/><path class="s" d="M5.5 19q.5-6 6.5-6t6.5 6z"/>',
+ fold:'<path class="s" d="M3.5 7.5q0-2 2-2h4l2 2h7q2 0 2 2v7q0 2-2 2h-13q-2 0-2-2z"/>',
+ disk:'<rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M8 16.5h4"/>',
+ list:'<path d="M9 7h10M9 12h10M9 17h10M5 7h.01M5 12h.01M5 17h.01"/>',
+ cam:'<rect class="s" x="3.5" y="7.5" width="11.5" height="9" rx="2"/><path class="s" d="M16.5 11l4-2.5v7l-4-2.5z"/>',
+ mic:'<rect class="s" x="9.5" y="4" width="5" height="9.5" rx="2.5"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3"/>',
+ chart:'<path d="M5.5 19v-5M10 19V9M14.5 19v-7M19 19V5"/>'};
+const BLUE='#0a7aff',GREY='#85878d',INK='#2c2d31',RED='#f0443a',PINK='#f2447a',PLUM='#5b59d0';
+const glyph=(n,c)=>`<span class="gly" style="background:${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${GLYPHS[n]}</svg></span>`;
+const SIDEBAR=[['wifi','Wi-Fi',BLUE],['net','Network',BLUE],['batt','Battery','#34b455'],0,['gear','General',GREY],['person','Accessibility',BLUE],['half','Appearance',INK],['dock','Desktop &amp; Dock',INK],['screen','Displays',BLUE],['flower','Wallpaper','#31a5d8'],0,['bell','Notifications',RED],['vol','Sound',PINK],['moon','Focus',PLUM],['glass','Screen Time',PLUM],0,['lock','Lock Screen',INK],['hand','Privacy &amp; Security',BLUE],['print','Touch ID &amp; Password',PINK],0,['keys','Keyboard',GREY],['pad','Trackpad',GREY]];
+const GENERAL=[['gear','About',GREY],['gear','Software Update',GREY],['disk','Storage',GREY],['cal','Date &amp; Time',BLUE],['net','Language &amp; Region',BLUE],['list','Login Items &amp; Extensions',GREY],['people','Sharing',GREY]];
+const PRIVACY=[[['pin','Location Services',BLUE],['cal','Calendars',RED],['people','Contacts','#a8774f'],['fold','Files &amp; Folders',BLUE],['disk','Full Disk Access',GREY],['flower','Photos',PINK],['list','Reminders',GREY]],[['person','Accessibility',BLUE],['gear','Automation',GREY],['cam','Camera',GREY],['keys','Input Monitoring',GREY],['mic','Microphone','#ef8b32'],['screen','Screen &amp; System Audio Recording',BLUE]],[['chart','Analytics &amp; Improvements',GREY]]];
+const rows=list=>`<div class="set">${list.map(([g,n,c])=>`<div class="ln">${glyph(g,c)}<span>${n}</span><svg class="i go" aria-hidden="true"><use href="#chev"/></svg></div>`).join('')}</div>`;
+const lights='<i></i><i></i><i></i>';
+const ledgeIcon=next=>`<button class="ico" id="li"${next?' data-next':''}><svg aria-hidden="true"><use href="#app"/></svg>Ledge</button>`;
+const warns='Apple could not verify “Ledge” is free of malware that may harm your Mac or compromise your privacy.';
+const dialog=(title,text,buttons,art='<svg class="art" aria-hidden="true"><use href="#app"/></svg>')=>`<div class="w dlg" role="dialog" aria-label="${title}"><div>${art}<strong>${title}</strong><p>${text}</p><div class="choices">${buttons}</div></div></div>`;
+let chosen='General';
+function system(){
+ const here=at!=='system',name=here?'Privacy &amp; Security':chosen;
+ const body=here?`<div class="about">${glyph('hand',BLUE)}<span><strong>Privacy &amp; Security</strong>Which apps may use your files, your camera and more.</span></div>${PRIVACY.map(rows).join('')}
+   <h5 id="sec">Security</h5><div class="set"><div class="ln"><span>Allow applications from</span><span class="val">App Store &amp; Known Developers</span></div>
+   <div class="ln tall"><span>“Ledge” was blocked to protect your Mac.</span><button class="btn2" id="any" data-next>Open Anyway</button></div></div>
+   <div class="set"><div class="ln"><span>FileVault</span><span class="val">On</span></div><div class="ln"><span>Lockdown Mode</span><span class="val">Off</span></div></div>`
+  :chosen==='General'?`<div class="about">${glyph('gear',GREY)}<span><strong>General</strong>Your Mac’s overall setup.</span></div>${rows(GENERAL)}`
+  :`<p class="wrong">Nothing to change here. Click Privacy &amp; Security in the list.</p>`;
+ return`<div class="w sys${here?' in':''}" role="dialog" aria-label="System Settings"${at==='sure'||at==='touch'?' inert':''}><div class="side"><div class="lights">${lights}</div><div class="srch">Search</div>
+  ${SIDEBAR.map(s=>s?`<button data-page="${s[1]}"${name===s[1]?' aria-current="page"':''}${s[1]==='Privacy &amp; Security'&&!here?' data-next':''}>${glyph(s[0],s[2])}${s[1]}</button>`:'<hr>').join('')}</div>
+  <div class="pane" id="pane"><div class="ttl"><button id="backto" aria-label="Back to the list"><svg class="i" aria-hidden="true"><use href="#back"/></svg></button><b>${name}</b></div>${body}</div>
+  ${at==='privacy'?'<div class="down" id="down" aria-hidden="true">Scroll down<svg class="i"><use href="#arrow"/></svg></div>':''}</div>`}
+const VIEWS={
+ dmg:()=>`<div class="w" style="overflow:visible"><b class="tt" style="border-radius:13px 13px 0 0">${lights}Install Ledge</b><div class="drag">${ledgeIcon(1)}<svg class="i arr" aria-hidden="true"><use href="#arrow"/></svg><div id="apps"><svg aria-hidden="true"><use href="#folder"/></svg>Applications</div></div></div>`,
+ apps:()=>`<div class="w"><b class="tt">${lights}Applications</b><div class="drag">${ledgeIcon(1)}</div></div>`,
+ blocked:()=>dialog('“Ledge” Not Opened',warns,'<button class="yes" id="ok" data-next>Done</button><button class="no" id="bin">Move to Trash</button>'),
+ desk:()=>'<div></div>',
+ system,privacy:system,
+ sure:()=>system()+`<div class="veil">${dialog('Open “Ledge”?',warns+' Don’t open this unless you are certain it is from a trustworthy source.','<button class="yes" id="sure" data-next>Open Anyway</button><button class="no" id="notnow">Done</button>')}</div>`,
+ touch:()=>system()+`<div class="veil">${dialog('Privacy &amp; Security','Touch ID or enter your password to allow this.','<button class="yes" id="touch1" data-next>Use Touch ID</button><button class="no" id="notnow">Cancel</button>',`<span class="finger">${`<svg viewBox="0 0 24 24" aria-hidden="true">${GLYPHS.print}</svg>`}</span>`)}</div>`,
+ open:()=>dialog('Welcome to Ledge','The edges of your trackpad are now controls. Slide a finger along them to change the volume, the brightness and more.','<button class="yes" id="start">Get Started</button><button class="no" id="again">Practise again</button>')};
+function walk(page,note='',focus=false){
+ const from=at,moved=page!==at,keep=$('pane')?.scrollTop||0,list=stage.querySelector('.side')?.scrollTop||0,n=PAGES.indexOf(page);
+ at=page;if(n<4)chosen='General';
+ stage.innerHTML=`<svg class="scene" aria-hidden="true"><use href="#scene"/></svg><div class="mb">${page==='open'?icon('tray'):''}${icon('wifi')}<span>${time()}</span></div>${VIEWS[page]()}
+  <div class="sdock"><span><svg aria-hidden="true"><use href="#notes"/></svg></span><span><svg aria-hidden="true"><use href="#pics"/></svg></span><button id="sys" aria-label="System Settings"${page==='desk'?' data-next':''}><svg aria-hidden="true"><use href="#settings"/></svg></button></div><p class="note" role="status">${note}</p>`;
+ const over=p=>p==='sure'||p==='touch';
+ if($('pane')&&(!moved||over(page)||over(from)))$('pane').scrollTop=keep;
+ const side=stage.querySelector('.side');if(side)side.scrollTop=list;
+ [...$('steps').children].forEach((l,i)=>l.className=i===STEP_OF[n]?'now':i<STEP_OF[n]?'ok':'');
+ /* Nobody gets stuck: after a while the thing to click gets a ring. */
+ stage.classList.remove('help');clearTimeout(helpT);helpT=setTimeout(()=>{
+  stage.classList.add('help');const next=stage.querySelector('.side [data-next]');
+  if(next&&side)side.scrollTo({top:next.offsetTop-side.clientHeight*.6,behavior:still.matches?'auto':'smooth'})},moved||n===0?2600:900);
+ const pane=$('pane');
+ if(page==='privacy'&&pane){const sign=$('down'),button=$('any'),see=()=>sign.hidden=button.getBoundingClientRect().bottom<pane.getBoundingClientRect().bottom+4;pane.onscroll=see;see()}
+ if(focus)(stage.querySelector('.veil [data-next]')||stage.querySelector('.w [data-next]')||stage.querySelector('[data-next],.w button'))?.focus({preventScroll:page!=='system'&&page!=='privacy'})}
 stage.addEventListener('click',e=>{
- const id=e.target.closest('button')?.id,keys=!e.detail;
- if(id==='ok')walk(3,'',keys);
- if(id==='bin')walk(0,'That threw Ledge away. Drag it over again.',keys);
- if(id==='any')walk(4,'',keys);
- if(id==='again')walk(0,'',keys);
- if(id==='li'&&(at===1||keys))walk(at+1,'',keys)});
+ const b=e.target.closest('button'),id=b?.id,keys=!e.detail;if(!b)return;
+ if(id==='li'&&(at==='apps'||keys&&at==='dmg'))walk(at==='dmg'?'apps':'blocked','',keys);
+ if(id==='ok')walk('desk','',keys);
+ if(id==='bin')walk('dmg','That threw Ledge away. Drag it over again.',keys);
+ if(id==='sys'){if(PAGES.indexOf(at)<3)walk(at,at==='blocked'?'Click Done on the warning first.':'Open Ledge first. Only then does your Mac offer to let it through.',keys);else if(at==='desk')walk('system','',keys)}
+ if(b.dataset.page){const p=b.dataset.page.replace('&','&amp;');if(p==='Privacy &amp; Security')walk('privacy','',keys);else{chosen=p;walk('system','',false);$('stage').querySelector('.sys').classList.add('in');if(keys)stage.querySelector('.side [aria-current]')?.focus({preventScroll:true})}}
+ if(id==='backto'){chosen='General';walk('system','',keys)}
+ if(id==='any')walk('sure','',keys);
+ if(id==='sure')walk('touch','',keys);
+ if(id==='touch1')walk('open','',keys);
+ if(id==='notnow')walk('privacy','',keys);
+ if(id==='again')walk('dmg','',keys);
+ if(id==='start'){tried.clear();want=1;done=null;toTop();guide()}});
 let ld=null;
 const onApps=e=>{const r=$('apps').getBoundingClientRect();return e.clientX>r.left-20&&e.clientX<r.right+20&&e.clientY>r.top-20&&e.clientY<r.bottom+20};
-stage.addEventListener('pointerdown',e=>{const b=e.target.closest('#li');if(!b||at||e.button)return;ld={x:e.clientX,y:e.clientY,id:e.pointerId,b};b.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointerdown',e=>{const b=e.target.closest('#li');if(!b||at!=='dmg'||e.button)return;ld={x:e.clientX,y:e.clientY,id:e.pointerId,b};b.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(ld?.id!==e.pointerId)return;ld.b.style.transform=`translate(${e.clientX-ld.x}px,${e.clientY-ld.y}px)`;$('apps').className=onApps(e)?'in2':''});
-stage.addEventListener('pointerup',e=>{if(ld?.id!==e.pointerId)return;const yes=onApps(e);ld.b.style.transform='';ld=null;$('apps').className='';if(yes)setTimeout(()=>walk(1),0)});
+stage.addEventListener('pointerup',e=>{if(ld?.id!==e.pointerId)return;const yes=onApps(e);ld.b.style.transform='';ld=null;$('apps').className='';if(yes)setTimeout(()=>walk('apps'),0)});
 stage.addEventListener('pointercancel',()=>{if(ld)ld.b.style.transform='';ld=null});
 
 /* ---------- start ---------- */
-const tick=()=>{$('clock').textContent=$('clock2').textContent=time()};tick();setInterval(tick,5000);
+const tick=()=>each('.clock',c=>c.textContent=time());tick();setInterval(tick,5000);
+const scrolled=()=>document.body.classList.toggle('scrolled',scrollY>24);scrolled();addEventListener('scroll',scrolled,{passive:true});
 new IntersectionObserver(([e])=>document.body.classList.toggle('top',e.isIntersecting)).observe($('screen'));
-/* panels[0] holds the two switches beside the windows, [1] the menu bar's panel, [2] the one shown on the page. */
-panels[1]=null;panels[2]=makePanel($('shown'),'s');
-walk(0);cursor(0,0);draw();count();build();
+panels.push(makePanel($('shown'),'s'));
+walk('dmg');cursor(0,0);draw();count();build();
 setTimeout(()=>{ready=true;startShow()},1500);
 }

@@ -1,0 +1,76 @@
+/* The black version: the same page in black and silver, by moonlight, with one blue light.
+   It only changes colours and the bar at the top; everything else comes from style.css. */
+.black,.black[data-theme]{
+  color-scheme:dark;
+  --bg:#050506; --ink:#f4f4f2; --soft:#979ba4; --line:#24262b;
+  --blue:#2b83ff; --link:#9cc7ff; --mark:#9cc7ff; --focus:#9cc7ff;
+  --metal:#1b1c1f; --metal2:#0c0d0f; --plate:#1d1f23; --groove:#000; --on-metal:#f1f1ef; --on-metal2:#9a9ea7;
+  --rust:#08090b; --sand:#050506; --on-sand:#f4f4f2;
+  --card:#17181c; --on-card:#f1f1ef; --card2:#24262b;
+
+  --s1:#030304; --s2:#0c0e13; --s3:#2a303b; --sun:#eef2f8; --cloud:#20242d;
+  --far:#14171d; --mid:#0e1015; --haze:#1c2028;
+  --sea1:#11141a; --sea2:#040506; --sea3:#010102; --glint:#a3adbe;
+  --r0:#666c77; --rim:#bcc4d1; --r1:#3d414a; --r2:#2e3138; --r3:#25282e; --r4:#1b1d22; --r5:#060708;
+  --g1:#20252a; --g2:#101316; --wall:#6c7483; --front:#aab2c0; --lamp:#ffcf86; --sail:#dfe4ec;
+}
+.black h1,.black h2,.black .big{font-weight:500}
+.black h3,.black thead th{font-weight:550}
+.black .btn,.black .btn.solid,.black #race{background:#f4f4f2;color:#08090b}
+.black .btn{border-radius:999px;box-shadow:0 14px 34px -16px #fff6}
+.black .btn:hover{background:#fff}
+html.black{scroll-padding-top:0}
+@media(min-width:1101px){.black{--pad:clamp(380px,min(38vw,55svh),660px)}}
+
+/* the bar: spread out over the top of the page, and drawn together into an island once you scroll */
+.isle{position:fixed;z-index:30;inset:0 0 auto;display:flex;justify-content:center;padding:calc(14px + env(safe-area-inset-top,0px)) max(var(--side),16px) 0;pointer-events:none;font-size:14.5px;color:#f4f4f2}
+.plate{pointer-events:auto;display:grid;grid-template-columns:1fr auto 1fr;column-gap:12px;align-items:center;width:100%;max-width:var(--w);height:54px;padding:0;border-radius:999px;background:#0e0f1200;box-shadow:inset 0 0 0 1px #ffffff00,0 24px 50px -20px #0000;transition:max-width .65s cubic-bezier(.22,.9,.24,1),padding .65s cubic-bezier(.22,.9,.24,1),background .35s,box-shadow .35s}
+.scrolled .plate{max-width:772px;padding:0 7px 0 18px;background:#0e0f12d1;backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:inset 0 0 0 1px #ffffff1f,0 24px 50px -20px #000}
+.isle a{text-decoration:none;color:inherit}
+.isle .name{justify-self:start;display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.isle .name svg{width:28px;height:28px;display:block}
+.links{display:flex;gap:4px}
+.links a{position:relative;display:flex;align-items:center;min-height:44px;padding:0 12px;color:#a9adb6;transition:color .2s}
+.links a::after{content:"";position:absolute;left:12px;right:12px;bottom:10px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:100% 0;transition:transform .35s cubic-bezier(.22,.9,.24,1)}
+.links a:hover{color:#fff}
+.links a:hover::after{transform:none;transform-origin:0 0}
+.isle .dl{justify-self:end;display:flex;align-items:center;gap:9px;min-height:40px;padding:0 15px 0 18px;border-radius:999px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff26;font-weight:550;transition:background .25s,color .25s}
+.isle .dl:hover{background:#f4f4f2;color:#08090b}
+.isle .dl .i{width:17px;height:17px;color:#9cc7ff}
+.isle .dl:hover .i{color:inherit}
+
+/* the MacBook in black */
+.black #screen{padding-top:calc(70px + env(safe-area-inset-top,0px));border-bottom-color:#000;box-shadow:0 1px 0 #ffffff1c,0 18px 34px -10px #000}
+.black #screen::after{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:130px;background:linear-gradient(#050506e6,#05050600)}
+.black #deck{background:radial-gradient(70% 60% at 50% 100%,#26282d,#0000),linear-gradient(var(--metal),var(--metal2))}
+.black #player,.black #hud,.black #find,.black #say,.black #told{background:#121317f5}
+.black #keys{box-shadow:0 0 0 1px #000,0 1.5px 0 1px #ffffff1a}
+.black #mid p{color:#9a9ea7}
+/* everything in the pictures is black and silver too; colour is left to what a finger touches */
+.black #art,.black #dock svg,.black .sdock svg,.black #apps svg{filter:grayscale(1)}
+.black #tb i{background:#5d616a}
+
+/* sections: black on black, told apart by light rather than by colour */
+.black #windows{background:radial-gradient(70% 80% at 72% 42%,#1c1f26,#08090b 72%)}
+.black #light{background:linear-gradient(#12151b,#030304 80%)}
+.black #private{background:#050506;border-top:1px solid #1c1e22}
+.black #private li{border-top:1px solid #ffffff38}
+.black #private p{color:var(--soft)}
+.black #questions{background:#0a0b0d;border-top:1px solid #1c1e22}
+.black .pad9 button{background:#ffffff12;box-shadow:inset 0 0 0 1px #ffffff1a}
+.black .pad9 button:hover{background:#ffffff26}
+.black .offs{color:#c9ccd3}
+.black .offs label{border-color:#ffffff26}
+.black #desktop{box-shadow:0 0 0 12px #000,0 0 0 13px #ffffff2b,0 50px 90px -20px #000}
+.black #stage{box-shadow:0 0 0 12px #000,0 0 0 13px #ffffff2b,0 40px 80px -20px #000}
+.black .strip,.black #stage .mb{background:#00000080}
+.black #steps .now{background:#16181c;box-shadow:inset 0 0 0 1px #ffffff2b}
+.black #steps .now p{color:#c4c8d0}
+.black #end .btn{color:#08090b}
+.black .dusk{--s1:#040405;--s2:#14161c;--s3:#6d5f58;--sun:#f3ece0;--cloud:#2c2c33;--far:#1b1c22;--mid:#111217;--haze:#2a2a30;--sea1:#2a2829;--sea2:#060607;--sea3:#020202;--glint:#b9ab9c;--r0:#7d756e;--rim:#d8c8b6;--r1:#45434a;--r2:#33333a;--r3:#28282e;--r4:#1c1c21;--r5:#070708;--g1:#25282c;--g2:#121417;--wall:#6f6c70;--front:#b5aca5;--lamp:#ffcf86;--sail:#e6e0d8}
+.black #end{border-top:1px solid #1c1e22}
+.black footer{background:#000;color:#a9adb6}
+.black footer a{color:#f1f1ef}
+
+@media(max-width:860px){.links{display:none}.plate{grid-template-columns:1fr auto}.scrolled .plate{max-width:340px}}
+@media(max-width:1000px){.black #screen{background:var(--s1)}}
