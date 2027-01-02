@@ -81,7 +81,7 @@ let hudT;
 function hud(name,v,text){
  /* At the foot of the MacBook's screen (a little lower on a phone, where the player is), or under
     the menu bar once that has scrolled away. It never covers the trackpad, which says the same. */
- const bar=Math.max(...[...document.querySelectorAll('nav')].map(n=>n.getBoundingClientRect().bottom))+16;
+ const bar=document.querySelector('nav').getBoundingClientRect().bottom+16;
  const box=$('hud'),pad=$('pad').getBoundingClientRect(),y=clamp($('screen').getBoundingClientRect().bottom-(innerWidth>1000?84:34),bar,innerHeight-70);
  box.style.top=y+'px';
  $('hi').setAttribute('href','#'+name);$('hb').style.transform=`scaleX(${clamp(v,0,1)})`;$('ht').textContent=S.exact?text:'';
@@ -731,7 +731,7 @@ stage.addEventListener('pointercancel',()=>{if(ld)ld.b.style.transform='';ld=nul
 /* ---------- start ---------- */
 const tick=()=>each('.clock',c=>c.textContent=time());tick();setInterval(tick,5000);
 const scrolled=()=>document.body.classList.toggle('scrolled',scrollY>24);scrolled();addEventListener('scroll',scrolled,{passive:true});
-new IntersectionObserver(([e])=>document.body.classList.toggle('top',e.isIntersecting)).observe($('screen'));
+
 panels.push(makePanel($('shown'),'s'));
 walk('dmg');cursor(0,0);draw();count();build();
 setTimeout(()=>{ready=true;startShow()},1500);

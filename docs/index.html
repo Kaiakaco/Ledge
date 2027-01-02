@@ -8,7 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Ledge turns the edges of your MacBook’s trackpad into controls for volume, brightness, keyboard light and music. Try it on the page. Free, open source and 0.8 MB.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#0a2f86">
+<meta name="theme-color" content="#0a46b4">
 <meta property="og:title" content="Ledge for Mac">
 <meta property="og:description" content="The edges of your MacBook’s trackpad as controls for volume, brightness, keyboard light and music. Free and open source.">
 <meta property="og:type" content="website">
@@ -25,7 +25,7 @@ function look(dark){
   }catch{}
   dark??=mac;
   page.classList.toggle('black',dark);
-  document.querySelector('meta[name=theme-color]').content=dark?'#050506':'#0a2f86';
+  document.querySelector('meta[name=theme-color]').content=dark?'#050506':'#0a46b4';
 }
 look();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>look());
@@ -33,7 +33,7 @@ new MutationObserver(()=>look()).observe(document.documentElement,{attributes:tr
 </script>
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="top">
+<body>
 
 <!-- Pictures used more than once. "sky", "clouds" and "land" make the coast; its colours are in style.css. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -157,16 +157,10 @@ new MutationObserver(()=>look()).observe(document.documentElement,{attributes:tr
  <symbol id="battery" viewBox="0 0 28 24"><rect x="1.5" y="6.5" width="21" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3.7" y="8.7" width="13" height="6.6" rx="1.5"/><path d="M24.5 10.2v3.6q1.6-.4 1.6-1.8t-1.6-1.8z"/></symbol>
 </svg>
 
-<!-- The bar by day is the Mac’s own menu bar; the one in dark is an island. style.css shows one of them. -->
-<nav class="bar g" aria-label="Main">
- <div id="notch" aria-hidden="true"></div>
- <a class="name" href="#mac">Ledge</a><a href="#windows">Windows</a><a href="#light">Compared</a><a href="#private">Privacy</a><a href="#install">Install</a><a href="#questions">Questions</a>
- <div class="end"><a class="dl" href="https://github.com/Kaiakaco/Ledge/releases/latest/download/Ledge.dmg">Download</a><button class="turn" aria-label="Switch to dark"><svg class="i" aria-hidden="true"><use href="#moon"/></svg></button><span class="clock"></span></div>
-</nav>
 <nav class="isle" aria-label="Main"><div class="plate">
  <a class="name" href="#mac"><svg aria-hidden="true"><use href="#app"/></svg>Ledge</a>
  <div class="links"><a href="#windows">Windows</a><a href="#light">Compared</a><a href="#private">Privacy</a><a href="#install">Install</a><a href="#questions">Questions</a></div>
- <div class="end"><button class="turn" aria-label="Switch to light"><svg class="i" aria-hidden="true"><use href="#brightness"/></svg></button><a class="dl" href="https://github.com/Kaiakaco/Ledge/releases/latest/download/Ledge.dmg">Download<svg class="i" aria-hidden="true"><use href="#fetch"/></svg></a></div>
+ <div class="end"><button class="turn night" aria-label="Switch to dark"><svg class="i" aria-hidden="true"><use href="#moon"/></svg></button><button class="turn day" aria-label="Switch to light"><svg class="i" aria-hidden="true"><use href="#brightness"/></svg></button><a class="dl" href="https://github.com/Kaiakaco/Ledge/releases/latest/download/Ledge.dmg">Download<svg class="i" aria-hidden="true"><use href="#fetch"/></svg></a></div>
 </div></nav>
 <div id="hud" class="mac" aria-hidden="true"><svg class="i"><use id="hi" href="#volume"/></svg><i><u id="hb"></u></i><span id="ht"></span></div>
 
