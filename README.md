@@ -7,6 +7,9 @@ Everything else on the trackpad works as before.
 **Everything Brink's edges do, in a download about nine times smaller, and it does almost nothing
 while you don't use it.** For macOS 13 or later, on Apple silicon and Intel. Free and open source.
 
+**[Try it in your browser](https://getsadze.work/tools/Ledge/)**: the trackpad on the website works, and
+you can practise the install there.
+
 ## Why Ledge instead of Brink?
 
 [Brink](https://zerowing.in/brink/) by MuhammadaliMS had the idea, and Ledge is a rewrite of it. Both have the
@@ -109,6 +112,9 @@ gesture tests.
 | `hud.m` | The level display and the window preview |
 | `updates.m` | Looking for a newer version on GitHub and installing it |
 | `settings.c`, `store.m`, `main.m` | Defaults, saving, starting up and installing |
+
+The website is in `docs`. The page on getsadze.work is a copy of it, with that site's cookie question and
+links.
 
 Ledge uses a few private parts of macOS, as Brink does. They are looked up while it runs, so if Apple
 changes one, that feature stops and the rest carries on.
