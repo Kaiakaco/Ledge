@@ -305,7 +305,7 @@ static LedgeTask *task(PadZone zone, EdgeControl control, bool tap, NSString *ti
        text:_asked ? @"Turn on Ledge in the list, and this window goes on by itself.\n\nIf your Mac asks a question first, click Open "
                       "System Settings."
                    : @"Your Mac wants your OK before an app may use the trackpad like this. Click the button, then turn on "
-                      "Ledge in the list.\n\nLedge never sees what you type. It only goes online to look for updates."];
+                      "Ledge in the list.\n\nLedge never sees what you type and collects nothing about you."];
   [self button:_asked ? @"Open System Settings Again" : @"Open System Settings" does:@selector(ask:)];
 }
 

@@ -57,5 +57,6 @@ jobs:
           [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "The tag is $GITHUB_REF_NAME but Info.plist says $version"; exit 1; }
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "Ledge $version" --notes ""
           sed 's/^./- &/' Resources/News.txt > notes.md
+          printf '\n**To install**, download Ledge.dmg (or Ledge.zip). Already have Ledge? Click Update in the app.\n\nLedge collects nothing about you and never sees what you type. It is open source and built here in public.\n' >> notes.md
           gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
           gh release upload "$GITHUB_REF_NAME" Ledge.zip Ledge.dmg Ledge-update.zip --clobber

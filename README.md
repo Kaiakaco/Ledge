@@ -25,6 +25,16 @@ same edge gestures. Ledge is made to be lighter and easier:
 The comparison is with the source code of Brink 1.0.11 and the download of Brink 1.0.12. Brink also has
 glass backdrops, which Ledge leaves out.
 
+## Private and open
+
+- **Ledge collects nothing about you.** No account, no ads, no tracking, no statistics.
+- **It never sees what you type**, and your settings stay on your Mac.
+- **It goes online for one thing:** once a day it asks GitHub for the newest version, and downloads it if
+  you click Update. Like any website, GitHub sees your internet address then. You can switch this off
+  under Settings → Look for updates.
+- **You can check all of this.** The whole source code is here, and every release is built from it in
+  public by GitHub.
+
 ## Install
 
 1. Open `Ledge.dmg` and drag **Ledge** onto **Applications**.

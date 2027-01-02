@@ -646,7 +646,7 @@ typedef struct {
     y = [self button:@"Copy Diagnostics" does:@selector(copyDiagnostics:) on:page x:&x y:row];
   }
   NSString *version = [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"";
-  NSTextField *about = label([NSString stringWithFormat:@"Ledge %@, based on Brink by MuhammadaliMS. Free software (GPL-3.0).", version],
+  NSTextField *about = label([NSString stringWithFormat:@"Ledge collects nothing about you. Version %@, based on Brink by MuhammadaliMS. Free software (GPL-3.0).", version],
                              10.5, NSFontWeightRegular, YES);
   y += 4;
   y += place(about, PAD, y, INNER) + 14;
