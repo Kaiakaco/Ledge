@@ -4,9 +4,26 @@ The edges of your MacBook's trackpad as controls. Slide the right edge for volum
 brightness, the top for the keyboard light, and tap or drag the bottom for music and video.
 Everything else on the trackpad works as before.
 
-Ledge is a small native rewrite of [Brink](https://zerowing.in/brink/) 1.0.11 by MuhammadaliMS. It
-has the same gestures without the web engine Brink is built on. For macOS 13 or later, on Apple
-silicon and Intel.
+**Everything Brink's edges do, in a download about nine times smaller, and it does almost nothing
+while you don't use it.** For macOS 13 or later, on Apple silicon and Intel. Free and open source.
+
+## Why Ledge instead of Brink?
+
+[Brink](https://zerowing.in/brink/) by MuhammadaliMS had the idea, and Ledge is a rewrite of it. Both have the
+same edge gestures. Ledge is made to be lighter and easier:
+
+| | Ledge | Brink |
+|---|---|---|
+| Download | **0.8 MB** | 7.0 MB |
+| Built with | Native Mac code only | A web engine, with three web pages kept loaded |
+| While you aren't using it | Looks once a minute whether the trackpad still answers | Wakes up 20 times a second |
+| Your mouse and keyboard | Listens to the mouse only during a gesture, never to the keyboard | Every mouse move, click, scroll and key press passes through it |
+| First start | Lets you try each gesture, and notices when you get it right | A short setup guide |
+| Left and right edge | Each can be volume, brightness or off: click it on a picture of your trackpad | Can be swapped |
+| Screenshot from a corner | The Mac's toolbar, or straight to drawing an area | The Mac's toolbar |
+
+The comparison is with the source code of Brink 1.0.11 and the download of Brink 1.0.12. Brink also has
+glass backdrops, which Ledge leaves out.
 
 ## Install
 
@@ -48,22 +65,12 @@ Ledge lives in the menu bar. Click its trackpad icon, then click any part of the
 change what it does. **How to Use Ledge** shows the gestures again. Hold Shift-Option while sliding
 for quarter steps.
 
-## Why it is light
+## How it stays light
 
-Compared with the source of Brink 1.0.11:
-
-- One small native program. Brink keeps three web pages loaded for its panel, level display and
-  window preview; Ledge draws its own, and only while you can see them.
-- Almost nothing runs while you aren't using it. Brink wakes up 20 times a second, looks for
-  trackpads every 3 seconds and has every mouse move, click, scroll and key press pass through it.
-  Ledge listens to the mouse only while a finger is on an edge or a gesture is under way, never
-  listens to the keyboard, and otherwise looks once a minute whether the trackpad still answers.
-- The helper that reads what's playing starts when you touch the bottom edge and ends 30 seconds
-  after you last used it.
-
-## Not in Ledge
-
-Brink's glass backdrops, and your Brink settings (set yours once in the panel).
+- Ledge draws its panel, level display and window preview itself, and only while you can see them.
+- It listens to the mouse only while a finger is on an edge or a gesture is under way.
+- The helper that reads what's playing starts when you touch the bottom edge and ends 30 seconds after
+  you last used it.
 
 ## If something doesn't work
 
