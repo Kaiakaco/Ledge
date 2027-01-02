@@ -121,6 +121,40 @@ static void toggle_mic(void) {
   }
 }
 
+#define TOOLBAR @[ @"/usr/bin/open", @"-b", @"com.apple.screenshot.launcher" ]
+#define WINDOW_SERVER "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics"
+#define SELECT_AREA 30  // the Mac's own shortcut for it, normally Command-Shift-4
+
+// Goes through the Mac's own shortcut, as that needs no permission to record the screen. Someone may
+// have given it other keys, or switched it off, often for another screenshot app. Then it is
+// switched on for a moment.
+static void screenshot_area(void) {
+  bool (*is_on)(int) = system_symbol(WINDOW_SERVER, "CGSIsSymbolicHotKeyEnabled");
+  int (*switch_it)(int, bool) = system_symbol(WINDOW_SERVER, "CGSSetSymbolicHotKeyEnabled");
+  int (*keys)(int, unichar *, CGKeyCode *, uint32_t *) = system_symbol(WINDOW_SERVER, "CGSGetSymbolicHotKeyValue");
+  // The tap that asked for this may still count as a click, and a click ends the selection.
+  usleep(350000);
+  unichar letter;
+  CGKeyCode code = 21;
+  uint32_t flags = kCGEventFlagMaskCommand | kCGEventFlagMaskShift;
+  if (!keys || keys(SELECT_AREA, &letter, &code, &flags) || code == 0xffff) {
+    code = 21;
+    flags = kCGEventFlagMaskCommand | kCGEventFlagMaskShift;
+  }
+  bool off = is_on && switch_it && !is_on(SELECT_AREA);
+  if (off) {
+    switch_it(SELECT_AREA, true);
+    usleep(50000);
+  }
+  press_key(code, flags);
+  usleep(700000);
+  if (off) switch_it(SELECT_AREA, false);
+  // Nothing came up after all: the toolbar can select an area too.
+  run_program(@[ @"/usr/bin/pgrep", @"-x", @"screencapture" ], -1, -1, ^(bool there) {
+    if (!there) run_program(TOOLBAR, -1, -1, nil);
+  });
+}
+
 void action_run(CornerAction action) {
   static dispatch_queue_t queue;
   static dispatch_once_t once;
@@ -133,8 +167,8 @@ void action_run(CornerAction action) {
         case ACT_APP_WINDOWS: tell_dock(CFSTR("com.apple.expose.front.awake")); break;
         case ACT_SHOW_DESKTOP: tell_dock(CFSTR("com.apple.showdesktop.awake")); break;
         case ACT_SPOTLIGHT: press_key(49, kCGEventFlagMaskCommand); break;  // Command-Space
-        case ACT_SCREENSHOT: run_program(@[ @"/usr/bin/open", @"-b", @"com.apple.screenshot.launcher" ], -1, -1, nil); break;
-        case ACT_SCREENSHOT_AREA: press_key(21, kCGEventFlagMaskCommand | kCGEventFlagMaskShift); break;  // Command-Shift-4
+        case ACT_SCREENSHOT: run_program(TOOLBAR, -1, -1, nil); break;
+        case ACT_SCREENSHOT_AREA: screenshot_area(); break;
         case ACT_LOCK_SCREEN: lock_screen(); break;
         case ACT_SLEEP_DISPLAY: sleep_display(); break;
         case ACT_NONE:

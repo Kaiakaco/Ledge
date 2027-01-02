@@ -27,6 +27,10 @@ jobs:
           pgrep -x Ledge
           screencapture -x screen.png || true
           pkill -x Ledge
+      - name: Screenshot an area
+        run: |
+          clang -fobjc-arc -ISources Tests/screenshot.m -framework Cocoa -framework CoreAudio -o shot
+          ./shot
       - name: Let an old version update itself
         run: Tests/update.sh
       - name: Pack
