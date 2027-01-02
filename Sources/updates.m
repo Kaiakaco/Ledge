@@ -58,7 +58,7 @@ void updates_check(void (^done)(NSString *says)) {
     bool understood = understand(data);
     if (understood) [NSUserDefaults.standardUserDefaults setObject:NSDate.date forKey:@"updates_checked"];
     if (!done) return;
-    done(!understood ? @"Couldn’t Check Now" : gVersion ? [NSString stringWithFormat:@"Ledge %@ Is Ready", gVersion] : @"Ledge Is Up to Date");
+    done(!understood ? @"Couldn’t Check Now" : gVersion ? [@"Update to Ledge " stringByAppendingString:gVersion] : @"Ledge Is Up to Date");
   });
 }
 

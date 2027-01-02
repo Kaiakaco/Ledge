@@ -34,7 +34,7 @@ clang "${FLAGS[@]}" -fobjc-arc -dynamiclib Sources/nowplaying.m -framework Found
 strip -x "build/$APP/Contents/MacOS/Ledge" "build/$APP/Contents/Frameworks/libledgenp.dylib"
 
 cp Resources/Info.plist "build/$APP/Contents/"
-cp Resources/AppIcon.icns LICENSE "build/$APP/Contents/Resources/"
+cp Resources/AppIcon.icns Resources/News.txt LICENSE "build/$APP/Contents/Resources/"
 # Whoever gets the app gets its source, as the licence asks.
 zip -qrX "build/$APP/Contents/Resources/Source.zip" README.md LICENSE build.sh install.sh Resources Sources Tests
 codesign --force --sign - "build/$APP/Contents/Frameworks/libledgenp.dylib"

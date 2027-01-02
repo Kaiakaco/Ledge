@@ -6,7 +6,7 @@
 #define HEIGHT 556.0
 #define MARGIN 40.0
 
-typedef enum { PAGE_WELCOME, PAGE_ACCESS, PAGE_PRACTICE, PAGE_GLANCE } Page;
+typedef enum { PAGE_WELCOME, PAGE_ACCESS, PAGE_PRACTICE, PAGE_GLANCE, PAGE_NEWS } Page;
 
 // One gesture to try.
 @interface LedgeTask : NSObject {
@@ -110,6 +110,7 @@ static LedgeTask *task(PadZone zone, EdgeControl control, bool tap, NSString *ti
   BOOL _did;          // the gesture was just done; the next one follows
   BOOL _silent;       // practising turned the sound off
   BOOL _asked;        // System Settings was opened
+  BOOL _news;         // opened to say what changed
 }
 
 + (LedgeGuide *)shared {
@@ -121,6 +122,16 @@ static LedgeTask *task(PadZone zone, EdgeControl control, bool tap, NSString *ti
 // ---------- the window ----------
 
 - (void)openFromStart:(BOOL)start {
+  _news = NO;
+  [self openAt:start ? PAGE_WELCOME : app_trusted() ? PAGE_GLANCE : PAGE_ACCESS];
+}
+
+- (void)openNews {
+  _news = YES;
+  [self openAt:PAGE_NEWS];
+}
+
+- (void)openAt:(Page)page {
   if (!_window) {
     _window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, WIDTH, HEIGHT)
                                           styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable |
@@ -144,7 +155,7 @@ static LedgeTask *task(PadZone zone, EdgeControl control, bool tap, NSString *ti
   [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
   ui_watch(WATCH_GUIDE, true);
   _window.appearance = chosen_look();
-  [self go:start ? PAGE_WELCOME : app_trusted() ? PAGE_GLANCE : PAGE_ACCESS];
+  [self go:page];
   [self comeForward];
   if (!_beat) {
     _beat = [NSTimer timerWithTimeInterval:1.0 / 30 target:self selector:@selector(beat:) userInfo:nil repeats:YES];
@@ -234,6 +245,7 @@ static LedgeTask *task(PadZone zone, EdgeControl control, bool tap, NSString *ti
     case PAGE_ACCESS: [self buildAccess]; break;
     case PAGE_PRACTICE: [self buildPractice]; break;
     case PAGE_GLANCE: [self buildGlance]; break;
+    case PAGE_NEWS: [self buildNews]; break;
   }
   [self refresh];
 }
@@ -316,6 +328,37 @@ static LedgeTask *task(PadZone zone, EdgeControl control, bool tap, NSString *ti
     return;
   }
   [self showTask];
+}
+
+// What changed, from Resources/News.txt: one line for each thing. After an update macOS wants the
+// permission again, so this is also where that starts.
+- (void)buildNews {
+  NSString *file = [NSBundle.mainBundle pathForResource:@"News" ofType:@"txt"];
+  NSString *news = file ? [NSString stringWithContentsOfFile:file encoding:NSUTF8StringEncoding error:NULL] : nil;
+  NSString *version = [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"";
+  NSImageView *icon = [[NSImageView alloc] initWithFrame:NSMakeRect((WIDTH - 84) / 2, 52, 84, 84)];
+  icon.image = NSApp.applicationIconImage;
+  [_root addSubview:icon];
+  _title = label([NSString stringWithFormat:@"Ledge is now %@", version], 23, NSFontWeightBold, NO);
+  _title.alignment = NSTextAlignmentCenter;
+  double y = 152;
+  y += place(_title, 24, y, WIDTH - 48) + 20;
+  [_root addSubview:_title];
+  for (NSString *line in [news componentsSeparatedByString:@"\n"]) {
+    if (!line.length || y > 380) continue;
+    NSTextField *dot = label(@"•", 14, NSFontWeightBold, NO), *text = label(line, 14, NSFontWeightRegular, NO);
+    place(dot, 62, y, 14);
+    y += place(text, 80, y, WIDTH - 80 - 56) + 11;
+    [_root addSubview:dot];
+    [_root addSubview:text];
+  }
+  bool ready = app_trusted();
+  _text = label(ready ? @"Everything is ready to use." : @"One thing is left: your Mac wants you to switch on the permission for the new version.", 13,
+                NSFontWeightRegular, YES);
+  _text.alignment = NSTextAlignmentCenter;
+  place(_text, 56, 424, WIDTH - 112);
+  [_root addSubview:_text];
+  [self button:ready ? @"Done" : @"Continue" does:@selector(next:)];
 }
 
 // The gestures at a glance, with the two things people most often want to change.
@@ -546,8 +589,10 @@ static LedgeTask *task(PadZone zone, EdgeControl control, bool tap, NSString *ti
 - (void)accessChanged {
   if (_page == PAGE_ACCESS && app_trusted()) {
     [self stepBack];
-    [self go:settings_get().welcomed ? PAGE_GLANCE : PAGE_PRACTICE];
+    [self go:_news ? PAGE_NEWS : settings_get().welcomed ? PAGE_GLANCE : PAGE_PRACTICE];
     [self comeForward];
+  } else if (_page == PAGE_NEWS) {
+    [self go:PAGE_NEWS];
   } else if (_page == PAGE_PRACTICE && !app_trusted()) {
     [self go:PAGE_ACCESS];
   }
@@ -656,6 +701,13 @@ static void act_out(LedgeTrackpadView *pad, PadZone zone, bool tap, double t) {
     case PAGE_ACCESS: [self go:app_trusted() ? PAGE_PRACTICE : PAGE_ACCESS]; break;
     case PAGE_PRACTICE: [self go:PAGE_GLANCE]; break;
     case PAGE_GLANCE: [_window close]; break;
+    case PAGE_NEWS:
+      if (app_trusted()) {
+        [_window close];
+      } else {
+        [self go:PAGE_ACCESS];
+      }
+      break;
   }
 }
 

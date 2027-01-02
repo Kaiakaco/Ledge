@@ -298,8 +298,14 @@ NSString *app_diagnostics(void) {
                                                          }];
   // The first time, the guide. Later, whoever opens Ledge by hand sees its panel rather than
   // nothing. At login it stays out of the way, unless it turns out that it can't work.
+  NSString *version = NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"];
+  NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+  bool updated = ![version isEqual:[d stringForKey:@"version_seen"]];
+  [d setObject:version forKey:@"version_seen"];
   if (!settings_get().welcomed) {
     guide_open(true);
+  } else if (updated) {
+    guide_news();
   } else {
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (by_hand ? 400 : 8000) * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
       if (by_hand || !gTrusted) ui_open();

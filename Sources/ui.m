@@ -71,3 +71,5 @@ void ui_access_changed(void) {
 }
 
 void guide_open(bool from_start) { [LedgeGuide.shared openFromStart:from_start]; }
+
+void guide_news(void) { [LedgeGuide.shared openNews]; }

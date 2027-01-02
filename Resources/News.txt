@@ -1,0 +1,3 @@
+Updating now takes one click, and this page tells you what changed.
+"Screenshot an area" also works if your Mac's ⌘⇧4 shortcut is off or has other keys.
+The installer explains the first opening more clearly.

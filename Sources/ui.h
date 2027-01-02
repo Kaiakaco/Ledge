@@ -72,6 +72,7 @@ static inline PadZone pad_corner(Corner k) { return (PadZone)(PAD_TL + (int)k); 
 @interface LedgeGuide : NSObject
 + (LedgeGuide *)shared;
 - (void)openFromStart:(BOOL)start;
+- (void)openNews;
 - (void)comeForward;
 - (void)accessChanged;
 - (void)edge:(EdgeControl)control at:(float)at;

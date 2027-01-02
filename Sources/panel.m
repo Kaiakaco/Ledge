@@ -414,10 +414,10 @@ enum { BANNER_NONE, BANNER_ACCESS, BANNER_BRINK, BANNER_UPDATE, BANNER_UPDATING 
 }
 
 - (int)bannerNeeded {
-  return !app_trusted()     ? BANNER_ACCESS
-         : app_brink_runs() ? BANNER_BRINK
-         : updates_busy()   ? BANNER_UPDATING
+  return updates_busy()     ? BANNER_UPDATING
+         : !app_trusted()   ? BANNER_ACCESS
          : updates_ready()  ? BANNER_UPDATE
+         : app_brink_runs() ? BANNER_BRINK
                             : BANNER_NONE;
 }
 
@@ -634,7 +634,11 @@ typedef struct {
 
   double x = PAD - 2, first = y;
   y = [self button:_more ? @"Fewer Options" : @"More Options" does:@selector(toggleMore:) on:page x:&x y:y];
-  [self button:@"Check for Updates" does:@selector(checkForUpdates:) on:page x:&x y:first];
+  if (updates_ready()) {
+    [self button:[@"Update to Ledge " stringByAppendingString:updates_ready()] does:@selector(update:) on:page x:&x y:first];
+  } else {
+    [self button:@"Check for Updates" does:@selector(checkForUpdates:) on:page x:&x y:first];
+  }
   if (_more) {
     x = PAD - 2;
     double row = y;
@@ -775,12 +779,15 @@ typedef struct {
     sender.title = says;
     [sender sizeToFit];
     sender.enabled = YES;
-    if (updates_ready()) sender.action = @selector(flip:);  // the panel has the button to update
+    if (updates_ready()) sender.action = @selector(update:);
   });
 }
 
 - (void)update:(id)sender {
-  (void)sender;
+  if ([sender isKindOfClass:NSButton.class]) {
+    [(NSButton *)sender setTitle:@"Updating…"];
+    [(NSButton *)sender setEnabled:NO];
+  }
   updates_install();
   [self look];
 }

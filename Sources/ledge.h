@@ -135,6 +135,7 @@ void ui_start(void);             // the menu bar icon
 void ui_open(void);              // the panel, or the guide while there is something to set up
 void ui_settings_changed(void);
 void ui_access_changed(void);
+void guide_news(void);           // guide.m: what changed, after an update
 void guide_open(bool from_start);  // guide.m: the first steps, or the gestures at a glance
 
 #endif
